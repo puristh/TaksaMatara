@@ -190,6 +190,8 @@ export default function App() {
   const results: PlateVerdict[] = plates.map((p) => analyzePlate(p, { showAllAuction, strategy: rankingStrategy }));
   const visibleResults = results.filter((r) => !r.hiddenByDefault);
   const hiddenCount = results.length - visibleResults.length;
+  // ถ้อยคำกลุ่มเลขประมูลที่ถูกซ่อน: โหมดทั่วไปใช้คำสุภาพ ("ติดกลุ่มเลขที่ควรพิจารณา") · โหมดคัดเข้มคงคำเดิม
+  const auctionConflictGroup = rankingStrategy === 'strict' ? 'ติดกลุ่มเลขเสีย' : 'ติดกลุ่มเลขที่ควรพิจารณา';
 
   return (
     <div className="app">
@@ -287,7 +289,8 @@ export default function App() {
               onChange={(e) => setShowAllAuction(e.target.checked)}
             />
             <label htmlFor="showAllAuction">
-              แสดงเลขประมูลทั้งหมด (รวมที่ติดกลุ่มเลขเสียจากคู่เลขที่ปรากฏ — ปกติจะถูกซ่อนจากรายการหลัก)
+              {/* ถ้อยคำสุภาพในโหมดทั่วไป · โหมดคัดเข้มใช้คำเดิม */}
+              แสดงเลขประมูลทั้งหมด (รวมที่{auctionConflictGroup}จากคู่เลขที่ปรากฏ — ปกติจะถูกซ่อนจากรายการหลัก)
             </label>
           </div>
 
@@ -304,7 +307,7 @@ export default function App() {
 
           {!showAllAuction && hiddenCount > 0 && (
             <div className="hidden-summary">
-              ซ่อนอยู่ {hiddenCount} รายการ (เลขประมูลที่ติดกลุ่มเลขเสียจากคู่เลขที่ปรากฏ) — เปิด
+              ซ่อนอยู่ {hiddenCount} รายการ (เลขประมูลที่{auctionConflictGroup}จากคู่เลขที่ปรากฏ) — เปิด
               &quot;แสดงเลขประมูลทั้งหมด&quot; ด้านบนเพื่อดู
             </div>
           )}
