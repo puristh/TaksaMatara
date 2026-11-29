@@ -6,6 +6,7 @@ import type { PlateInput, PlateVerdict } from './engine';
 // import { useTheme } from './hooks/useTheme';
 // import { ThemeToggle } from './components/ThemeToggle';
 import { TmHeader } from './components/TmHeader';
+import { SiteDisclaimer } from './components/SiteDisclaimer';
 import { FontScaleControl } from './components/FontScaleControl';
 import { PlateForm } from './components/PlateForm';
 import { ResultCard } from './components/ResultCard';
@@ -367,6 +368,8 @@ export default function App() {
 
       {/* ลิงก์เล็กท้ายทุกหน้า — ใบอนุญาตของฟอนต์ที่ฝังในภาพป้าย (OFL / GPL + font exception) */}
       <footer className="app-footer">
+        {/* ข้อความปฏิเสธความรับผิดชอบ (ร่าง รอตรวจ) — คอมโพเนนต์เดียว แสดงทุกหน้า */}
+        <SiteDisclaimer />
         <a
           href="#font-licenses"
           onClick={(e) => {

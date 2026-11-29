@@ -2408,6 +2408,15 @@ table.ranking-table {
   text-align: center;
   font-size: 0.85rem;
 }
+/* ข้อความปฏิเสธความรับผิดชอบ (SiteDisclaimer, ร่าง รอตรวจ) — ตัวเล็ก อ่านออก ไม่มี letter-spacing · อยู่ท้ายหน้าจึงไม่ดันแถว Batch */
+.site-disclaimer {
+  margin: 0 auto 4px;
+  max-width: 46rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-align: left;
+}
 .app-footer a {
   color: var(--ink-soft);
   display: inline-block;
