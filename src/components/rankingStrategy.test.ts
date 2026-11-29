@@ -81,7 +81,9 @@ describe('ส่วน 4: badge คู่ Tier 4 ระบุคู่จริ�
   });
 
   it('คู่หลักเป็น Tier 4 → ต่อท้าย "(ไม่ดี)" · คู่หลักดีแต่มีคู่อื่น Tier 4 → ไม่ต่อท้าย ("1245": 45 = Tier 1)', () => {
-    expect(dominantPairLine(calculateMode2('4512'))).toBe('12 = Tier 4 (ไม่ดี)');
+    // [fix/soft-wording] โหมดทั่วไป: Tier 4 ใช้ชื่อ "มีองค์ประกอบที่ควรระวัง" (ตามเจ้าของ) แทน "(ไม่ดี)" · โหมดคัดเข้มคงคำเดิม
+    expect(dominantPairLine(calculateMode2('4512'))).toBe('12 = Tier 4 (มีองค์ประกอบที่ควรระวัง)');
+    expect(dominantPairLine(calculateMode2('4512'), 'strict')).toBe('12 = Tier 4 (ไม่ดี)');
     expect(dominantPairLine(calculateMode2('1245'))).toBe('45 = Tier 1');
   });
 });

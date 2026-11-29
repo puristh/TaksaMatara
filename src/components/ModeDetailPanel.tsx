@@ -44,10 +44,26 @@ const TIER_LABEL: Record<string, string> = {
  * บรรทัด "คู่หลัก = Tier" ของกล่อง Pattern — แสดง Tier ของคู่หลัก (คู่ท้ายสุด) เอง ไม่ใช่ Tier รวมของทั้งเลขท้าย
  * (Tier รวมแสดงอยู่ที่ป้าย tag ข้างล่างแล้ว) เช่น "4516": คู่หลัก 16 = Tier 2.5 ขณะที่ Tier รวม = Tier 1
  */
-export function dominantPairLine(mode2: Pick<Mode2Result, 'pairDetails' | 'dominantPair'>): string {
+export function dominantPairLine(
+  mode2: Pick<Mode2Result, 'pairDetails' | 'dominantPair'>,
+  strategy: RankingStrategy = 'market-first',
+): string {
   const detail = mode2.pairDetails[mode2.pairDetails.length - 1];
   if (!detail) return '';
-  return `${detail.pair} = ${TIER_LABEL[detail.tier]}${detail.tier === 'tier4' ? ' (ไม่ดี)' : ''}`;
+  const suffix = detail.tier === 'tier4' ? ` (${tier4Name(strategy)})` : '';
+  return `${detail.pair} = ${TIER_LABEL[detail.tier]}${suffix}`;
+}
+
+/** ชื่อเรียก Tier 4 ในกล่อง Pattern — โหมดทั่วไป: "มีองค์ประกอบที่ควรระวัง" (ตามเจ้าของ) · โหมดคัดเข้ม: "ไม่ดี" (คำเดิม) */
+export const TIER4_SOFT_NAME = 'มีองค์ประกอบที่ควรระวัง';
+export function tier4Name(strategy: RankingStrategy): string {
+  return strategy === 'strict' ? 'ไม่ดี' : TIER4_SOFT_NAME;
+}
+
+/** ป้าย tag ผลของกล่อง Pattern — Tier 4 ในโหมดทั่วไปใช้ชื่อนุ่มนวลและสีกลาง · โหมดคัดเข้มคงเดิม ("Tier 4" สีแดง) */
+export function patternTag(tier: Mode2Result['tier'], strategy: RankingStrategy): { text: string; tone: 'bad' | 'mid' | 'good' } {
+  if (tier !== 'tier4') return { text: TIER_LABEL[tier], tone: 'good' };
+  return strategy === 'strict' ? { text: TIER_LABEL[tier], tone: 'bad' } : { text: TIER4_SOFT_NAME, tone: 'mid' };
 }
 
 /** คำนำเมื่อมีคู่ Tier 4 — 'market-first' ไม่ใช้คำว่า เสีย/ห้าม/อัปมงคล; 'strict' ใช้ถ้อยคำเดิม */
@@ -115,7 +131,8 @@ export function ModeDetailPanel({
 }: ModeDetailPanelProps) {
   const { mode1Calc, mode3Calc } = buildModeCalcLines(input, mode1, mode3);
   const strategy = useRankingStrategy();
-  const dominant = dominantPairLine(mode2);
+  const dominant = dominantPairLine(mode2, strategy);
+  const pTag = patternTag(mode2.tier, strategy);
   const tier4Pairs = findTier4Pairs(mode2);
 
   // คำนวณจากป้ายทะเบียนอย่างเดียว (ไม่ต้องรอวันเกิดเหมือน Mode 6/7) จึงโชว์ผลจริงได้ทันทีตรงนี้
@@ -156,12 +173,14 @@ export function ModeDetailPanel({
           <span
             className="tag"
             style={
-              mode2.tier === 'tier4'
+              pTag.tone === 'bad'
                 ? { background: 'var(--bad-bg)', color: 'var(--bad)' }
-                : { background: 'var(--good-bg)', color: 'var(--good-strong)' }
+                : pTag.tone === 'mid'
+                  ? { background: 'var(--mid-bg)', color: 'var(--mid)' }
+                  : { background: 'var(--good-bg)', color: 'var(--good-strong)' }
             }
           >
-            {TIER_LABEL[mode2.tier]}
+            {pTag.text}
           </span>
           <div className="explanation">
             {tier4Pairs.length > 0 && (
