@@ -534,12 +534,12 @@ export function RankingPanel({
         </div>
         <div className={`favorite-toggle-row${targetsDisabled ? ' is-locked' : ''}`}>
           <div className="favorite-toggle-label">
-            เลขที่เล็งไว้ (กรอกเรียงจากชอบมากไปน้อย) — ไม่บังคับกรอก
+            ชุดเลขที่เล็งไว้ (ระบุเลขเต็ม เช่น 999) กรอกเรียงจากชอบมากไปน้อย
           </div>
           <div className="favorite-inputs target-inputs">
             {targetInputs.map((value, i) => (
               <div className="field" key={i}>
-                <label htmlFor={`targetTail${i}`}>ช่อง {i + 1}</label>
+                <label htmlFor={`targetTail${i}`}>เลขที่ {i + 1}</label>
                 <input
                   id={`targetTail${i}`}
                   value={value}
@@ -560,7 +560,7 @@ export function RankingPanel({
           )}
           {targetStatuses.some((st) => st === 'invalid') && (
             <div className="form-error">
-              เลขท้ายต้องเป็นตัวเลข 2-4 หลัก — ช่องที่ผิดรูปแบบ (
+              เลขท้ายต้องเป็นตัวเลข 2-4 หลัก — เลขที่ผิดรูปแบบ (เลขที่{' '}
               {targetStatuses
                 .map((st, i) => (st === 'invalid' ? i + 1 : null))
                 .filter((n) => n !== null)
@@ -570,7 +570,7 @@ export function RankingPanel({
           )}
           {targetStatuses.some((st) => st === 'duplicate') && (
             <div className="favorite-lock-note">
-              เลขท้ายซ้ำกับช่องก่อนหน้า (ช่อง{' '}
+              เลขท้ายซ้ำกับช่องก่อนหน้า (เลขที่{' '}
               {targetStatuses
                 .map((st, i) => (st === 'duplicate' ? i + 1 : null))
                 .filter((n) => n !== null)
@@ -581,7 +581,7 @@ export function RankingPanel({
         </div>
         <div className={`favorite-toggle-row${favoritesDisabled ? ' is-locked' : ''}`}>
           <div className="favorite-toggle-label">
-            เลขที่ชอบ (เรียงจากชอบมากไปน้อย) — ไม่บังคับกรอก
+            ตัวเลขเดี่ยวที่ชอบ (ระบุเลขโดด 0–9) เรียงจากชอบมากไปน้อย
           </div>
           <div className="favorite-inputs">
             {FAVORITE_SLOT_LABELS.map((label, i) => (
@@ -727,7 +727,7 @@ export function targetRowData(
     key: `target-${result.slotIndex}`,
     detailId,
     rank: result.rank,
-    label: `ช่อง ${result.slotIndex + 1}`,
+    label: `เลขที่ ${result.slotIndex + 1}`,
     input: result.input,
     mode1: result.mode1,
     mode2: result.mode2,
