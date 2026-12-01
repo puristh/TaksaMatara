@@ -15,7 +15,7 @@ import {
 import { comparePlates } from '../engine/comparePlates';
 import type { BatchReturnState } from './RankingPanel';
 
-describe('RankingPanel — the "แนะนำเลขทะเบียน (Batch)" form must be empty on first load, not "8 ขค"', () => {
+describe('RankingPanel — the "คัดเลขเด่นประจำหมวด" (Batch) form must be empty on first load, not "8 ขค"', () => {
   it('all editable field defaults are empty strings (no hardcoded example front/letters left behind)', () => {
     expect(RANKING_PANEL_DEFAULTS.frontDigit).toBe('');
     expect(RANKING_PANEL_DEFAULTS.letter1).toBe('');

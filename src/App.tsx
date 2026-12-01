@@ -219,7 +219,7 @@ export default function App() {
               className={view === 'batch' ? 'active' : ''}
               onClick={handleNavigateBatch}
             >
-              แนะนำเลขทะเบียน (Batch)
+              คัดเลขเด่นประจำหมวด
             </button>
             {BIRTHDAY_COMPAT_ENABLED && (
               <button
@@ -323,6 +323,8 @@ export default function App() {
           <div className="sub">
             สแกนหาและจัดอันดับเลขทะเบียนที่ลงตัวที่สุดในหมวดเป้าหมาย แยกตามความยาว 2, 3 และ 4 หลัก
             เลือกกรองกลุ่มป้ายประมูลหรือป้ายสวยออกได้ พร้อมโหมดเปรียบเทียบชุดเลขในใจหรือค้นหาจากตัวเลขมงคลที่ชอบ
+            — คะแนนรวมคำนวณจากบทสรุปพลังเลขศาสตร์ทะเบียนรถ (น้ำหนักสูงสุด) + วิเคราะห์คู่เลขที่ปรากฏ +
+            สรุปพลังผลรวมเฉพาะชุดตัวเลข เรียงจากคะแนนสูงไปต่ำ
           </div>
           <RankingPanel
             onViewFiveElement={FEATURE_FLAGS.fiveElementMode ? handleViewFiveElement : undefined}

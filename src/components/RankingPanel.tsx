@@ -555,7 +555,7 @@ export function RankingPanel({
           </div>
           {targetsDisabled && (
             <div className="favorite-lock-note">
-              ใช้พร้อมกับ &quot;เลขที่ชอบ&quot; ไม่ได้ — ล้างช่องเลขที่ชอบให้ว่างก่อนจึงจะกรอกได้
+              ใช้พร้อมกับ &quot;ตัวเลขเดี่ยวที่ชอบ&quot; ไม่ได้ — ล้างช่องตัวเลขเดี่ยวที่ชอบให้ว่างก่อนจึงจะกรอกได้
             </div>
           )}
           {targetStatuses.some((st) => st === 'invalid') && (
@@ -600,7 +600,7 @@ export function RankingPanel({
           </div>
           {favoritesDisabled && (
             <div className="favorite-lock-note">
-              ใช้พร้อมกับ &quot;เลขที่เล็งไว้&quot; ไม่ได้ — ล้างช่องเลขที่เล็งไว้ให้ว่างก่อนจึงจะกรอกได้
+              ใช้พร้อมกับ &quot;ชุดเลขที่เล็งไว้&quot; ไม่ได้ — ล้างช่องชุดเลขที่เล็งไว้ให้ว่างก่อนจึงจะกรอกได้
             </div>
           )}
         </div>
@@ -632,7 +632,7 @@ export function RankingPanel({
           // ตัวแสดงผลชุดเดียวกับโหมดปกติ (RankResultRows) — ต่างกันเฉพาะหัวข้อแทนแท็บ และ "ช่อง N" ใต้ป้ายอันดับ
           <div className={`target-results${resultsLayout === 'table' ? ' ranking-wide' : ''}`}>
             <div className="target-results-heading">
-              จัดอันดับเลขที่เล็งไว้ {targetRows.length} ตัว — ดีที่สุดไปแย่ที่สุด
+              จัดอันดับชุดเลขที่เล็งไว้ {targetRows.length} ชุด — ดีที่สุดไปแย่ที่สุด
             </div>
             <p className="ranking-plate-note">ภาพป้ายเป็นภาพจำลอง ไม่ใช่ป้ายจริง</p>
             <RankResultRows rows={targetRows} {...rowsProps} />
