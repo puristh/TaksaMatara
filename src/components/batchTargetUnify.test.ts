@@ -34,7 +34,7 @@ type Panel = (p: {
 const FRONT = 1;
 const LETTERS: [string, string] = ['ก', 'ข'];
 const base: BatchReturnState = {
-  frontDigit: String(FRONT), letter1: LETTERS[0], letter2: LETTERS[1], excludeAuction: false, excludePopular: false,
+  frontDigit: String(FRONT), letter1: LETTERS[0], letter2: LETTERS[1], excludeAuction: false,
   rowLimit: 30, favoriteDigits: ['', '', '', ''], // Top 30: มีเลขประมูล เลขสวย และเลขธรรมดาครบ (Top 10 ไม่มีเลขสวย)
 };
 const noop = () => {};

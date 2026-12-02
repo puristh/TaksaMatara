@@ -55,12 +55,11 @@ describe('RankingPanel — return-context data contract (จำต้นทา�
     letter1: 'ข',
     letter2: 'ง',
     excludeAuction: false,
-    excludePopular: true,
     rowLimit: 20,
     favoriteDigits: ['9', '8', '5', '4'],
   };
 
-  it('buildBatchReturnContext(fields) carries every field the task requires — frontDigit, letter1, letter2, excludeAuction, excludePopular, rowLimit, favoriteDigits (all 4 slots, in order)', () => {
+  it('buildBatchReturnContext(fields) carries every field the task requires — frontDigit, letter1, letter2, excludeAuction, rowLimit, favoriteDigits (all 4 slots, in order)', () => {
     const ctx = buildBatchReturnContext(filledFormState);
     expect(ctx).toEqual({ returnTo: 'batch', batchState: filledFormState });
     if (ctx.returnTo === 'batch') {
@@ -83,7 +82,6 @@ describe('RankingPanel — return-context data contract (จำต้นทา�
     expect(restored?.letter1).toBe('ข');
     expect(restored?.letter2).toBe('ง');
     expect(restored?.excludeAuction).toBe(false);
-    expect(restored?.excludePopular).toBe(true);
     expect(restored?.rowLimit).toBe(20);
     expect(restored?.favoriteDigits).toEqual(['9', '8', '5', '4']);
   });
@@ -94,7 +92,6 @@ describe('RankingPanel — return-context data contract (จำต้นทา�
       letter1: 'ก',
       letter2: 'ก',
       excludeAuction: false,
-      excludePopular: false,
       rowLimit: 10,
       favoriteDigits: ['', '', '', ''],
     };
@@ -110,13 +107,12 @@ describe('RankingPanel — return-context data contract (จำต้นทา�
     expect(resolveBatchFormDefaults(null)).toEqual(BATCH_FORM_DEFAULTS);
   });
 
-  it('BATCH_FORM_DEFAULTS matches the pre-feature defaults exactly (empty front/letters, excludeAuction=true, excludePopular=false, rowLimit=10, no favorites) — confirms normal tab entry to Batch (restoreState=undefined) is unaffected by this feature', () => {
+  it('BATCH_FORM_DEFAULTS matches the pre-feature defaults exactly (empty front/letters, excludeAuction=true, rowLimit=10, no favorites) — confirms normal tab entry to Batch (restoreState=undefined) is unaffected by this feature', () => {
     expect(BATCH_FORM_DEFAULTS).toEqual({
       frontDigit: '',
       letter1: '',
       letter2: '',
       excludeAuction: true,
-      excludePopular: false,
       rowLimit: 10,
       favoriteDigits: ['', '', '', ''],
       targetTails: ['', '', '', '', '', '', '', '', '', ''],

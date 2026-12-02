@@ -52,6 +52,12 @@ export type RowLimit = (typeof ROW_LIMIT_OPTIONS)[number];
 
 const FAVORITE_SLOT_LABELS = ['อันดับ 1 (ชอบสุด)', 'อันดับ 2', 'อันดับ 3', 'อันดับ 4'];
 
+/**
+ * หน้านี้ไม่มีตัวเลือก "ไม่รวมเลขสวย" แล้ว (เอา UI ออก) — ส่ง false ให้ engine ตลอด ซึ่งเท่ากับค่าเริ่มต้นเดิม
+ * (ค่าเริ่มต้นเดิมของช่องติ๊ก = ไม่กรองออก) ผลจัดอันดับจึงเหมือนเดิมทุกตัว · state นี้ไม่ได้บันทึกถาวร · พารามิเตอร์ใน engine คงไว้ไม่แตะ
+ */
+const EXCLUDE_POPULAR = false;
+
 type ResultsByLength = Record<TailLength, RankingCandidate[]>;
 
 /**
@@ -265,7 +271,6 @@ export interface BatchReturnState {
   letter1: string;
   letter2: string;
   excludeAuction: boolean;
-  excludePopular: boolean;
   rowLimit: RowLimit;
   favoriteDigits: string[];
   /** optional เพื่อให้ state ที่สร้างก่อนมีโหมด "เลขที่เล็งไว้" ยัง restore ได้ (undefined = ว่างทุกช่อง) */
@@ -288,7 +293,6 @@ export const BATCH_FORM_DEFAULTS: BatchReturnState = {
   letter1: RANKING_PANEL_DEFAULTS.letter1,
   letter2: RANKING_PANEL_DEFAULTS.letter2,
   excludeAuction: true,
-  excludePopular: false,
   rowLimit: 10,
   favoriteDigits: ['', '', '', ''],
   targetTails: createEmptyTargetTails(),
@@ -347,7 +351,6 @@ export function RankingPanel({
   const [letter1, setLetter1] = useState(fieldDefaults.letter1);
   const [letter2, setLetter2] = useState(fieldDefaults.letter2);
   const [excludeAuction, setExcludeAuction] = useState(fieldDefaults.excludeAuction);
-  const [excludePopular, setExcludePopular] = useState(fieldDefaults.excludePopular);
   const [rowLimit, setRowLimit] = useState<RowLimit>(fieldDefaults.rowLimit);
   const [activeTail, setActiveTail] = useState<TailLength>(2);
   const [expandedTails, setExpandedTails] = useState<Set<string>>(() => new Set(initialExpanded));
@@ -396,16 +399,15 @@ export function RankingPanel({
     const letters: [string, string] = [letter1, letter2];
     const favoriteDigits: (string | null)[] = favoriteInputs.map((v) => (v === '' ? null : v));
     return {
-      2: generateTopCandidates(front, letters, 2, excludeAuction, excludePopular, rowLimit, favoriteDigits, strategy),
-      3: generateTopCandidates(front, letters, 3, excludeAuction, excludePopular, rowLimit, favoriteDigits, strategy),
-      4: generateTopCandidates(front, letters, 4, excludeAuction, excludePopular, rowLimit, favoriteDigits, strategy),
+      2: generateTopCandidates(front, letters, 2, excludeAuction, EXCLUDE_POPULAR, rowLimit, favoriteDigits, strategy),
+      3: generateTopCandidates(front, letters, 3, excludeAuction, EXCLUDE_POPULAR, rowLimit, favoriteDigits, strategy),
+      4: generateTopCandidates(front, letters, 4, excludeAuction, EXCLUDE_POPULAR, rowLimit, favoriteDigits, strategy),
     };
   }, [
     frontDigit,
     letter1,
     letter2,
     excludeAuction,
-    excludePopular,
     rowLimit,
     isValid,
     favoriteInputs,
@@ -440,7 +442,6 @@ export function RankingPanel({
         letter1,
         letter2,
         excludeAuction,
-        excludePopular,
         rowLimit,
         favoriteDigits: favoriteInputs,
         targetTails: targetInputs,
@@ -450,7 +451,6 @@ export function RankingPanel({
       letter1,
       letter2,
       excludeAuction,
-      excludePopular,
       rowLimit,
       favoriteInputs,
       targetInputs,
@@ -475,6 +475,7 @@ export function RankingPanel({
     <div className="ranking-panel">
       <div className="ranking-wide ranking-wide-probe" ref={probeRef} aria-hidden="true" />
       <div className="form-card">
+        <div className="batch-group-label">หมวดเลขทะเบียนที่ต้องการค้นเลข</div>
         <div className="form-row">
           <div className="field">
             <label htmlFor="rankFrontDigit">เลขหน้า</label>
@@ -519,17 +520,6 @@ export function RankingPanel({
           />
           <label htmlFor="excludeAuction">
             ไม่รวมเลขประมูล — เลขกลุ่มนี้ปกติต้องประมูลแยก ไม่ได้อยู่ในระบบจองปกติ
-          </label>
-        </div>
-        <div className="toggle-row">
-          <input
-            type="checkbox"
-            id="excludePopular"
-            checked={excludePopular}
-            onChange={(e) => setExcludePopular(e.target.checked)}
-          />
-          <label htmlFor="excludePopular">
-            ไม่รวมเลขสวย — เลขกลุ่มนี้ยังจองได้ปกติ ไม่ต้องประมูล (ค่าเริ่มต้นไม่กรองออก)
           </label>
         </div>
         <div className={`favorite-toggle-row${targetsDisabled ? ' is-locked' : ''}`}>

@@ -51,7 +51,7 @@ describe('คะแนนรวม (ScoreFigure)', () => {
 });
 
 const state = (excludeAuction: boolean): BatchReturnState => ({
-  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction, excludePopular: false, rowLimit: 30, favoriteDigits: ['', '', '', ''],
+  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction, rowLimit: 30, favoriteDigits: ['', '', '', ''],
 });
 const renderPanel = (layout: RankingLayout, restoreState: BatchReturnState) =>
   renderToStaticMarkup(
