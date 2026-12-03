@@ -196,7 +196,7 @@ describe('ส่วน 1/2/5: ตลาด "ดีมาก"+มีคู่ Tie
 // ---------------------------------------------------------------------------------------------------------
 describe('ส่วน 3: คำเตือนนุ่มนวลข้อความเดียวกันทุกหน้า (โหมดทั่วไป) · ถ้อยคำเดิมในโหมดคัดเข้ม', () => {
   const base: BatchReturnState = {
-    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false,
+    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false,
     rowLimit: 30, favoriteDigits: ['', '', '', ''],
   };
   const targets = ['01', '1245', '45', '', '', '', '', '', '', ''];
@@ -339,7 +339,7 @@ describe('ส่วน 2: เปิด/ปิดโหมดคัดเข้�
 // ---------------------------------------------------------------------------------------------------------
 describe('โหมดคัดเข้ม: ป้ายที่มีคู่ Tier 4 แสดง verdict "ไม่ควรใช้" · โหมดทั่วไปไม่เปลี่ยน', () => {
   const base: BatchReturnState = {
-    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false,
+    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false,
     rowLimit: 30, favoriteDigits: ['', '', '', ''],
   };
   const targets = ['1245', '45', '', '', '', '', '', '', '', ''];

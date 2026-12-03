@@ -448,9 +448,13 @@ h2 {
 .favorite-toggle-row {
   margin-top: 16px;
 }
+/* หัวข้อกลุ่มในฟอร์มหน้า Batch (หมวดเลขทะเบียน / ชุดเลขที่เล็งไว้ / ตัวเลขเดี่ยวที่ชอบ): ตัวหนา
+   ขนาด 1.2 เท่าของเดิม (0.8125rem × 1.2 = 0.975rem) · สีเดียวกับหัวข้อหน้า h1 (สืบทอด var(--ink) จาก body) */
+.batch-group-label,
 .favorite-toggle-label {
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
+  font-size: 0.975rem;
+  font-weight: 700;
+  color: var(--ink);
   margin-bottom: 8px;
 }
 .favorite-inputs {

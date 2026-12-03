@@ -199,7 +199,7 @@ export function ComparePage({ initialFirstSlot }: ComparePageProps = {}) {
       <div className="sub">
         กรอกเลขทะเบียน {MAX_COMPARE_SLOTS} ใบเพื่อเปรียบเทียบว่าใบไหนดีกว่ากัน — ตัดสินจากบทสรุปพลัง
         เลขศาสตร์ทะเบียนรถ (Mode 1) และวิเคราะห์คู่เลขที่ปรากฏ (Mode 2) เกณฑ์เดียวกับที่ใช้ใน
-        &quot;แนะนำเลขทะเบียน (Batch)&quot;
+        &quot;คัดเลขเด่นประจำหมวด&quot;
       </div>
 
       <div
@@ -308,8 +308,8 @@ export function ComparePage({ initialFirstSlot }: ComparePageProps = {}) {
       )}
 
       <div className="section-note">
-        <strong>หมายเหตุ:</strong> การจัดอันดับ &quot;ใครดีกว่า&quot; ใช้เกณฑ์เดียวกับ &quot;แนะนำเลข
-        ทะเบียน (Batch)&quot; คือ{' '}
+        <strong>หมายเหตุ:</strong> การจัดอันดับ &quot;ใครดีกว่า&quot; ใช้เกณฑ์เดียวกับ
+        &quot;คัดเลขเด่นประจำหมวด&quot; คือ{' '}
         {strategy === 'strict'
           ? 'ดูคู่เสีย (Mode 2 คู่เลขที่ปรากฏ) เป็นอันดับแรก แล้วจึงดูคะแนนรวม (Mode 1+2+3)'
           : 'ดูคะแนนรวม (Mode 1+2+3) โดยบทสรุปพลังเลขศาสตร์ทะเบียนรถมีน้ำหนักมากที่สุด'}{' '}

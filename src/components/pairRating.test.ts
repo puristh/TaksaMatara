@@ -122,7 +122,7 @@ describe('2) Pair Breakdown', () => {
   it('ทุกหน้าที่แสดงรายละเอียดป้ายใช้กล่องเดียวกัน: แถวขยายของ Batch แสดงชิปครบทุกคู่', () => {
     const html = renderToStaticMarkup(
       createElement(RankingPanel as (p: { restoreState?: BatchReturnState; layout?: RankingLayout; initialExpanded?: string[] }) => ReturnType<typeof RankingPanel>, {
-        restoreState: { frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false, rowLimit: 10, favoriteDigits: ['', '', '', ''], targetTails: ['4589', '', '', '', '', '', '', '', '', ''] },
+        restoreState: { frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, rowLimit: 10, favoriteDigits: ['', '', '', ''], targetTails: ['4589', '', '', '', '', '', '', '', '', ''] },
         layout: 'table',
         initialExpanded: ['target-0'],
       }),
@@ -163,7 +163,7 @@ describe('อันดับไม่เปลี่ยน: แถวที่�
         RankingStrategyContext.Provider,
         { value: strategy },
         createElement(RankingPanel as (p: { restoreState?: BatchReturnState; layout?: RankingLayout }) => ReturnType<typeof RankingPanel>, {
-          restoreState: { frontDigit: front, letter1: l1, letter2: l2, excludeAuction: false, excludePopular: false, rowLimit: 30, favoriteDigits: ['', '', '', ''] },
+          restoreState: { frontDigit: front, letter1: l1, letter2: l2, excludeAuction: false, rowLimit: 30, favoriteDigits: ['', '', '', ''] },
           layout: 'table',
         }),
       ),

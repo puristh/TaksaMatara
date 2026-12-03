@@ -50,7 +50,7 @@ export function FiveElementPage({ input, onBack, backLabel }: FiveElementPagePro
       {!input || !result ? (
         <div className="five-element-empty">
           ยังไม่มีข้อมูลทะเบียนให้วิเคราะห์ — กลับไปหน้า &quot;วิเคราะห์เลขเดี่ยว&quot; หรือ
-          &quot;แนะนำเลขทะเบียน (Batch)&quot; แล้วกดลิงก์ &quot;ดูมุมมองธาตุจีน 5 ธาตุ&quot;
+          &quot;คัดเลขเด่นประจำหมวด&quot; แล้วกดลิงก์ &quot;ดูมุมมองธาตุจีน 5 ธาตุ&quot;
           จากรายละเอียดการคำนวณของทะเบียนที่ต้องการก่อน
         </div>
       ) : (

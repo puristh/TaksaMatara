@@ -52,7 +52,7 @@ const TOP = [
   '.limit-toggle-row .limit-buttons button',
   '.nav-tabs button', // 12.5
   '.toggle-row', // 13
-  '.favorite-toggle-label',
+  // '.favorite-toggle-label' (เดิม 13px) — ตอนนี้เป็นหัวข้อกลุ่มในฟอร์ม 0.975rem (1.2 เท่า ตามคำสั่ง) ไม่ใช่ข้อความรอง จึงไม่นับในชุดนี้
   '.limit-toggle-row',
   '.font-scale-btn',
   '.nav-brand', // 14

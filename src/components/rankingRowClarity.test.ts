@@ -142,7 +142,7 @@ describe('ข้อ 1: badge ผลรวมทั้งป้าย (Mode 1) + 
 });
 
 const target8: BatchReturnState = {
-  frontDigit: '8', letter1: 'ข', letter2: 'ง', excludeAuction: true, excludePopular: false, rowLimit: 10,
+  frontDigit: '8', letter1: 'ข', letter2: 'ง', excludeAuction: true, rowLimit: 10,
   favoriteDigits: ['', '', '', ''], targetTails: ['313', '654', '212', '414', '', '', '', '', '', ''],
 };
 /** ส่วนที่ห้ามตัดกลางคำห่อด้วย <span class="badge-nowrap"> (BadgeText) — ตัดออกก่อนเทียบข้อความ */

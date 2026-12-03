@@ -51,7 +51,7 @@ describe('คะแนนรวม (ScoreFigure)', () => {
 });
 
 const state = (excludeAuction: boolean): BatchReturnState => ({
-  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction, excludePopular: false, rowLimit: 30, favoriteDigits: ['', '', '', ''],
+  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction, rowLimit: 30, favoriteDigits: ['', '', '', ''],
 });
 const renderPanel = (layout: RankingLayout, restoreState: BatchReturnState) =>
   renderToStaticMarkup(
@@ -107,7 +107,7 @@ describe('โหมด "เลขที่เล็งไว้" และกา
     const scores = [...html.matchAll(/<span class="score-figure__value">([^<]+)<\/span>/g)].map((m) => m[1]);
     expect(scores).toEqual(ranked.map((r) => (r.mode1.tier === 'bad' ? 'ไม่คิดคะแนน' : String(r.finalScore))));
     const labels = [...html.matchAll(/<span class="rank-row-label">([^<]+)<\/span>/g)].map((m) => m[1]);
-    expect(labels).toEqual(ranked.map((r) => `ช่อง ${r.slotIndex + 1}`));
+    expect(labels).toEqual(ranked.map((r) => `เลขที่ ${r.slotIndex + 1}`));
     // เดิม: ข้อความ "พบคู่เสีย (Mode 2)" ใต้คะแนนทุกแถวที่ hasBadPair — batch-target-unify: เงื่อนไขเดียวกับ badge
     // "คู่เลขที่ปรากฏ: พบคู่เสีย" (mode2.tier === 'tier4') จึงแสดงเป็น badge ปกติแทน (ไม่ซ้ำสองที่) แถวกะทัดรัดที่ยุบอยู่ไม่มีทั้งคู่
     expect(html).not.toContain('พบคู่เสีย (Mode 2)');

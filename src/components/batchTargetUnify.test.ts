@@ -34,7 +34,7 @@ type Panel = (p: {
 const FRONT = 1;
 const LETTERS: [string, string] = ['ก', 'ข'];
 const base: BatchReturnState = {
-  frontDigit: String(FRONT), letter1: LETTERS[0], letter2: LETTERS[1], excludeAuction: false, excludePopular: false,
+  frontDigit: String(FRONT), letter1: LETTERS[0], letter2: LETTERS[1], excludeAuction: false,
   rowLimit: 30, favoriteDigits: ['', '', '', ''], // Top 30: มีเลขประมูล เลขสวย และเลขธรรมดาครบ (Top 10 ไม่มีเลขสวย)
 };
 const noop = () => {};
@@ -62,7 +62,7 @@ function rowsOf(html: string, layout: RankingLayout): string[] {
 /** ตัด "ช่อง N" และ id (ต่างกันตามโหมดโดยตั้งใจ: "<tab>-<เลขท้าย>" กับ "target-<ช่อง>") */
 const strip = (row: string) =>
   row
-    .replace(/<span class="rank-row-label">ช่อง \d+<\/span>/g, '')
+    .replace(/<span class="rank-row-label">เลขที่ \d+<\/span>/g, '')
     .replace(/ (id|aria-controls)="[^"]*"/g, ' $1="X"')
     .replace(/url\(#[^)]*\)/g, 'url(#X)'); // id ภายใน SVG ป้าย (useId) ต่างกันทุกครั้งที่ render
 /** อันดับต่างกันได้ (Top N นับ 1..N, เลขที่เล็งไว้ช่องเดียวเป็นอันดับ 1) — ใช้เทียบแถวที่ 2 ขึ้นไป */
@@ -82,7 +82,7 @@ describe.each<RankingLayout>(['table', 'compact'])('สองโหมดใช�
       cands.forEach((c, i) => {
         const targetHtml = render(layout, { targetTails: targetTails(c.tailDigits) }, expanded ? ['target-0'] : []);
         const [targetRow] = rowsOf(targetHtml, layout);
-        expect(targetRow).toContain('<span class="rank-row-label">ช่อง 1</span>');
+        expect(targetRow).toContain('<span class="rank-row-label">เลขที่ 1</span>');
         expect(normalRows[i]).not.toContain('rank-row-label');
         // อันดับ 1 ทั้งคู่ → เทียบทั้งแถวตรงตัว · แถวอื่นเทียบโดยตัดเลขอันดับ (สี medal ตามอันดับ)
         if (i === 0) expect(strip(targetRow)).toBe(strip(normalRows[i]));
