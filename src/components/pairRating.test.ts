@@ -78,7 +78,8 @@ describe('1) ป้ายระดับ (mapping จุดเดียว)', ()
 
   it('โหมดคัดเข้มใช้ป้ายชุดเดียวกัน · พฤติกรรมเดิม: 2 กข 4589 (มีคู่ 58) = "ไม่ควรใช้" ในโหมดคัดเข้ม, "ใช้ได้" ในโหมดทั่วไป', () => {
     expect(chips(panel('4589', 'strict'))).toEqual(chips(panel('4589')));
-    const input: PlateInput = { frontDigit: 2, thaiLetters: ['ก', 'ข'], tailDigits: '4589' }; // ผลรวม 31 = ดี (Mode1 ไม่ตัดสิน)
+    // [fix/mode1-sum-table] เดิมใช้ 2 กข 4589 (ผลรวม 31 = ดี) — 31 ย้ายไป MODE1_BAD จึงใช้ 2 กซ 4589 (ผลรวม 36 = ดีมาก) แทน
+    const input: PlateInput = { frontDigit: 2, thaiLetters: ['ก', 'ซ'], tailDigits: '4589' }; // ผลรวม 36 = ดีมาก (Mode1 ไม่ตัดสิน)
     expect(resolvePlateVerdict(calculateMode1(input), calculateMode2('4589'), 'strict')).toBe(false);
     expect(resolvePlateVerdict(calculateMode1(input), calculateMode2('4589'), 'market-first')).toBe(true);
   });
