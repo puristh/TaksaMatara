@@ -46,10 +46,13 @@ describe('Batch: หัวข้อกลุ่มในฟอร์ม', () => 
     expect(heading).toBeLessThan(html.indexOf('id="rankFrontDigit"'));
   });
 
-  it('หัวข้อกลุ่มทั้งสามแบบเป็นตัวหนา (700) ขนาดและสีเดิม', () => {
+  it('หัวข้อกลุ่มทั้งสามแบบ: ตัวหนา (700), 1.2 เท่าของเดิม (0.8125rem → 0.975rem), สี var(--ink) เดียวกับ h1 (สืบทอดจาก body)', () => {
     const rule = css.match(/\.batch-group-label,\s*\.favorite-toggle-label \{([^}]*)\}/)![1];
     expect(rule).toMatch(/font-weight:\s*700/);
-    expect(rule).toMatch(/font-size:\s*0\.8125rem/);
-    expect(rule).toMatch(/color:\s*var\(--ink-soft\)/);
+    expect(rule).toMatch(/font-size:\s*0\.975rem/);
+    expect(rule).toMatch(/color:\s*var\(--ink\)/);
+    const h1 = css.match(/\nh1 \{([^}]*)\}/)![1];
+    expect(h1).not.toMatch(/(^|[^-])color:/);
+    expect(css.match(/\nbody \{([^}]*)\}/)![1]).toMatch(/(^|[^-])color:\s*var\(--ink\)/);
   });
 });
