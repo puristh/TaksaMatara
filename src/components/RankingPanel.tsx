@@ -11,7 +11,7 @@ import { plateProvinceNote, plateVariantFor, resolvePlateProvinceLabel } from '.
 import { rankTier, ScoreFigure, VerdictPill } from './RankEmphasis';
 import { CompactRankRow, ExpandButton, PlateToggleButton, RankWithLabel } from './CompactRankRow';
 import { comparePlates } from '../engine/comparePlates';
-import { combineVerdictAndBadges } from '../engine/combine';
+import { combineVerdictAndBadges, mode1Badge } from '../engine/combine';
 import { detectAuctionNumber } from '../engine/auctionNumber';
 import { detectPopularNumber } from '../engine/popularNumber';
 import { DEFAULT_RANKING_STRATEGY } from '../engine/types';
@@ -157,13 +157,55 @@ export function toggleExpandedKey(prev: ReadonlySet<string>, key: string): Set<s
   return next;
 }
 
+/**
+ * ข้อความ badge ที่ตัดบรรทัดได้เฉพาะจุดที่อ่านแล้วไม่ขาดกลางคำ (Chrome ตัดคำไทยกลางคำได้ เช่น "(ไม่|ดี)", "เลข|ท้าย"):
+ * วงเล็บ "(…)" ไม่ตัด · ชื่อที่มี "+" ตัดได้หลัง "+" เท่านั้น — ข้อความ (textContent) เหมือนเดิมทุกตัวอักษร
+ */
+export function badgeNeedsNowrap(text: string): boolean {
+  return /\([^)]*\)/.test(text) || text.slice(0, Math.max(0, text.indexOf(':'))).includes('+');
+}
+
+export function BadgeText({ text }: { text: string }) {
+  const parts = text.split(/(\([^)]*\))/).filter((p) => p !== '');
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.startsWith('(')) return <span key={i} className="badge-nowrap">{part}</span>;
+        const colon = part.indexOf(':');
+        const name = colon >= 0 ? part.slice(0, colon) : '';
+        if (!name.includes('+')) return <Fragment key={i}>{part}</Fragment>;
+        const chunks = name.split(/(?<=\+)/);
+        return (
+          <Fragment key={i}>
+            {chunks.map((c, ci) => (
+              <span key={ci} className="badge-nowrap">{c}</span>
+            ))}
+            {part.slice(colon)}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
 /** Badge (คู่เลข / ผลรวม / เลขโปรด) ของหนึ่งทะเบียน — ใช้ทั้งแถวตารางและส่วนที่ขยายของแถวกะทัดรัด (ทั้งสองโหมด) */
 function CandidateBadges({ c }: { c: Pick<RankingCandidate, 'badges' | 'matchedFavoriteDigits'> }) {
   return (
     <div className="badges-cell">
       {c.badges.map((badge, bi) => (
         <span key={bi} className={badgeClass(badge.type)}>
-          {badgeIcon(badge.type)} {badge.text}
+          {/* .badge เป็น inline-flex: ห่อไอคอน+ข้อความเป็นก้อนเดียว ไม่ให้แต่ละ span กลายเป็น flex item แยกกัน */}
+          {badgeNeedsNowrap(badge.text) ? (
+            <span className="badge-text">
+              {/* NBSP: ไอคอนไม่หลุดไปอยู่บรรทัดเดียว */}
+              {badgeIcon(badge.type)}{'\u00a0'}
+              <BadgeText text={badge.text} />
+            </span>
+          ) : (
+            <>
+              {badgeIcon(badge.type)} {badge.text}
+            </>
+          )}
         </span>
       ))}
       {c.matchedFavoriteDigits.length > 0 && (
@@ -705,7 +747,8 @@ export function candidateRowData(c: RankingCandidate, index: number, detailId: s
     auction: c.auction,
     popular: c.popular,
     verdict: c.verdict,
-    badges: c.badges,
+    // badge แรก = ผลรวมทั้งป้าย (Mode 1) ให้เห็นเหตุผลของ verdict บนแถว — แสดงผลเท่านั้น
+    badges: [mode1Badge(c.mode1), ...c.badges],
     finalScore: c.finalScore,
     matchedFavoriteDigits: c.matchedFavoriteDigits,
   };
@@ -722,7 +765,13 @@ export function targetRowData(
   detailId: string,
   strategy: RankingStrategy = DEFAULT_RANKING_STRATEGY,
 ): RankRowData {
-  const { verdict, badges } = combineVerdictAndBadges(result.mode1, result.mode2, result.mode3, strategy);
+  const { verdict, badges } = combineVerdictAndBadges(
+    result.mode1,
+    result.mode2,
+    result.mode3,
+    strategy,
+    result.input.frontDigit !== null,
+  );
   return {
     key: `target-${result.slotIndex}`,
     detailId,
@@ -735,7 +784,7 @@ export function targetRowData(
     auction: detectAuctionNumber(result.input.tailDigits),
     popular: detectPopularNumber(result.input.tailDigits),
     verdict,
-    badges,
+    badges: [mode1Badge(result.mode1), ...badges],
     finalScore: result.finalScore,
     matchedFavoriteDigits: [],
   };
@@ -786,6 +835,7 @@ function RankResultRows({
             plateWidth={compactWidthPx}
             verdict={r.verdict}
             score={r.finalScore}
+            unscored={r.mode1.tier === 'bad'}
             expanded={expandedKeys.has(r.key)}
             detailId={r.detailId}
             onToggle={() => onToggle(r.key)}
@@ -820,7 +870,7 @@ function RankResultRows({
             <th>อันดับ</th>
             <th>เลขทะเบียนเต็ม</th>
             <th>Verdict</th>
-            <th className="ranking-badges-col">Badge (คู่เลขที่ปรากฏ / ผลรวมตัวเลข / เลขโปรด)</th>
+            <th className="ranking-badges-col">Badge (ผลรวมทั้งป้าย / คู่เลขที่ปรากฏ / ผลรวมเลขหน้า+เลขท้าย / เลขโปรด)</th>
             <th>คะแนนรวม</th>
             <th>ป้ายพิเศษ</th>
             <th className="ranking-actions-col" aria-label="การดำเนินการ"></th>
@@ -855,7 +905,7 @@ function RankResultRows({
                     <CandidateBadges c={r} />
                   </td>
                   <td className="score-cell">
-                    <ScoreFigure score={r.finalScore} rank={r.rank} />
+                    <ScoreFigure score={r.finalScore} rank={r.rank} unscored={r.mode1.tier === 'bad'} />
                   </td>
                   <td>
                     {r.auction.isAuction || r.popular.isPopular ? (

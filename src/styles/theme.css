@@ -1443,6 +1443,15 @@ table.ranking-table {
 .score-figure--top .score-figure__value {
   font-size: 2.5rem; /* 40px — อันดับ 1 */
 }
+/* ป้ายที่ Mode 1 ไม่ดี: "ไม่คิดคะแนน" ตัวเล็กสีรอง (ไม่ใช่ตัวเลขใหญ่) — ตัวเลือก 3 class + อยู่หลังกฎ .rank-row/@container จึงชนะ */
+.score-figure.score-figure--unscored > .score-figure__value {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  padding-top: 2px;
+}
 .score-figure__note {
   font-size: 0.75rem;
   /* --ink ไม่ใช่ --bad: --bad บนพื้นแถวอันดับ 2 (เงิน) โหมดสว่างได้ 4.49:1 ต่ำกว่า 4.5 */
@@ -1509,6 +1518,10 @@ table.ranking-table {
   display: inline-block;
 }
 .ranking-panel .auction-tag__cat {
+  white-space: nowrap;
+}
+/* badge: วงเล็บ/ชื่อที่มี "+" ไม่ตัดกลางคำ (RankingPanel BadgeText) */
+.badge-nowrap {
   white-space: nowrap;
 }
 /* ตาราง: badge ไม่ตัดบรรทัดกลางข้อความ (เช่น "ผลรวมตัวเลข: ปานกลาง (เลข 3)") */

@@ -7,7 +7,7 @@ import type { Ayatana6Result } from '../engine/ayatana6';
 import type { Mode1Result, Mode2Result, Mode3Result, PlateInput, RankingStrategy } from '../engine';
 import { FEATURE_FLAGS } from '../config/featureFlags';
 import type { ReactNode } from 'react';
-import { findTier4Pairs } from '../engine/combine';
+import { findTier4Pairs, MODE1_TIER_LABEL } from '../engine/combine';
 import { useRankingStrategy } from './RankingStrategyContext';
 import { cautionPairCount, PAIR_RATING_BY_TIER, pairBreakdown, pairRatingClass, pairRatingText, patternTags } from './pairRating';
 import type { PairRating } from './pairRating';
@@ -28,11 +28,6 @@ export function resolveAyatana6Preview(
   return ayatana6ModeEnabled ? analyzeAyatana6(input) : null;
 }
 
-const MODE1_TIER_LABEL: Record<Mode1Result['tier'], string> = {
-  excellent: 'ดีมาก',
-  good: 'ดี',
-  bad: 'ไม่ดี',
-};
 
 /**
  * บรรทัด "คู่หลัก = ระดับ" ของกล่อง Pattern — แสดงระดับของคู่หลัก (คู่ท้ายสุด) เอง ไม่ใช่ระดับรวมของทั้งเลขท้าย

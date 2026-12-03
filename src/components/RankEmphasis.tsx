@@ -41,12 +41,25 @@ export function VerdictPill({ verdict, extra }: { verdict: boolean; extra?: Reac
   );
 }
 
-/** คะแนนรวม: label เล็กด้านบน ตัวเลขใหญ่ (tabular-nums) — อันดับ 1 ใหญ่กว่า */
-export function ScoreFigure({ score, rank, note }: { score: number; rank: number; note?: ReactNode }) {
+/** ข้อความแทนคะแนนของป้ายที่ Mode 1 ไม่ดี (engine ไม่คิดคะแนนให้ — 0 เดิมเป็นแค่ค่าที่ใช้แสดง) */
+export const UNSCORED_TEXT = 'ไม่คิดคะแนน';
+
+/** คะแนนรวม: label เล็กด้านบน ตัวเลขใหญ่ (tabular-nums) — อันดับ 1 ใหญ่กว่า · unscored = ป้ายที่ Mode 1 ไม่ดี */
+export function ScoreFigure({
+  score,
+  rank,
+  note,
+  unscored = false,
+}: {
+  score: number;
+  rank: number;
+  note?: ReactNode;
+  unscored?: boolean;
+}) {
   return (
-    <span className={`score-figure${rank === 1 ? ' score-figure--top' : ''}`}>
+    <span className={`score-figure${rank === 1 ? ' score-figure--top' : ''}${unscored ? ' score-figure--unscored' : ''}`}>
       <span className="score-figure__label">คะแนนรวม</span>
-      <span className="score-figure__value">{score}</span>
+      <span className="score-figure__value">{unscored ? UNSCORED_TEXT : score}</span>
       {note}
     </span>
   );

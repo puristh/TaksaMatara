@@ -55,6 +55,32 @@ export function pairWarningText(
 }
 
 /**
+ * ชื่อ badge ผลรวม Mode 3 — Mode 3 รวมเลขหน้า + ทุกหลักของเลขท้าย ไม่รวมอักษร (IMPLEMENTATION_BRIEF.md ข้อ Mode 3,
+ * mode3.ts step 1) ไม่มีเลขหน้า = รวมเฉพาะเลขท้าย · แสดงผลเท่านั้น
+ */
+export function mode3BadgeName(hasFrontDigit: boolean): string {
+  return hasFrontDigit ? 'ผลรวมเลขหน้า+เลขท้าย' : 'ผลรวมเลขท้าย';
+}
+
+/** ชื่อกลุ่มของผลรวม Mode 1 (ชุดเดียวกับกล่อง "บทสรุปพลังเลขศาสตร์ทะเบียนรถ" ใน ModeDetailPanel) */
+export const MODE1_TIER_LABEL: Record<Mode1Result['tier'], string> = {
+  excellent: 'ดีมาก',
+  good: 'ดี',
+  bad: 'ไม่ดี',
+};
+
+/**
+ * badge บนแถวตารางจัดอันดับ: "ผลรวมทั้งป้าย: <ค่า> (<กลุ่ม>)" จาก Mode 1 (อักษร + เลขหน้า + เลขท้าย)
+ * ให้เห็นเหตุผลของ verdict ในแถว — แสดงผลเท่านั้น ไม่มีผลต่อคะแนน/verdict/ลำดับ
+ */
+export function mode1Badge(mode1: Pick<Mode1Result, 'total' | 'tier'>): Badge {
+  return {
+    type: mode1.tier === 'bad' ? 'warning' : 'positive',
+    text: `ผลรวมทั้งป้าย: ${mode1.total} (${MODE1_TIER_LABEL[mode1.tier]})`,
+  };
+}
+
+/**
  * ข้อ 5: รวมผล Verdict + Badge
  * - Mode 1 ตัดสิน verdict เสมอ ไม่มีโหมดอื่นเปลี่ยนค่านี้ได้
  * - Mode 2 มีคู่ Tier 4 -> 'market-first': badge neutral (สีกลาง) "มีคู่เลขที่ควรพิจารณา: <คู่จริงทุกคู่>"
@@ -68,6 +94,8 @@ export function combineVerdictAndBadges(
   mode2: Mode2Result,
   mode3: Mode3Result,
   strategy: RankingStrategy = DEFAULT_RANKING_STRATEGY,
+  /** ป้ายมีเลขหน้าไหม — ใช้ตั้งชื่อ badge ผลรวม Mode 3 ให้ตรงกับสิ่งที่คิดจริง (ไม่มีผลต่อค่า) */
+  hasFrontDigit = true,
 ): { verdict: boolean; badges: Badge[] } {
   const verdict = resolvePlateVerdict(mode1, mode2, strategy);
 
@@ -87,10 +115,11 @@ export function combineVerdictAndBadges(
     });
   }
 
+  const mode3Name = mode3BadgeName(hasFrontDigit);
   if (mode3.tier === 'good') {
-    badges.push({ type: 'positive', text: `ผลรวมตัวเลข: ดี (เลข ${mode3.digitRoot})` });
+    badges.push({ type: 'positive', text: `${mode3Name}: ดี (เลข ${mode3.digitRoot})` });
   } else {
-    badges.push({ type: 'neutral', text: `ผลรวมตัวเลข: ปานกลาง (เลข ${mode3.digitRoot})` });
+    badges.push({ type: 'neutral', text: `${mode3Name}: ปานกลาง (เลข ${mode3.digitRoot})` });
   }
 
   return { verdict, badges };

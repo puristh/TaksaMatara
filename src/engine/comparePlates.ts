@@ -1,7 +1,7 @@
 import { calculateMode1 } from './mode1';
 import { calculateMode2 } from './mode2';
 import { calculateMode3 } from './mode3';
-import { calculateRankingScore } from './ranking';
+import { calculateMode1BadSubScore, calculateRankingScore } from './ranking';
 import { badPairFirst, compareByQuality } from './qualityComparator';
 import type { QualityScored } from './qualityComparator';
 import { analyzeAyatana6 } from './ayatana6';
@@ -38,6 +38,11 @@ export interface ComparisonResult {
 
 interface AnalyzedPlate extends QualityScored {
   originalIndex: number;
+  /**
+   * คะแนนที่ใช้เรียงจริง: Mode 1 ผ่าน = finalScore · Mode 1 ไม่ดี = m2×10 + m3 (calculateMode1BadSubScore)
+   * ป้าย Mode 1 ไม่ดียังอยู่ท้ายเสมอ (ชั้นแรกของการเรียง) แค่เรียงกันเองด้วยค่านี้แทนการเสมอที่ 0
+   */
+  sortScore: number;
   input: PlateInput;
   mode1: Mode1Result;
   mode2: Mode2Result;
@@ -52,9 +57,11 @@ function analyzeForComparison(input: PlateInput, originalIndex: number): Analyze
   const mode3 = calculateMode3(input);
   const finalScore = calculateRankingScore(mode1, mode2, mode3) ?? MODE1_BAD_DISPLAY_SCORE;
   const hasBadPair = mode2.tier === 'tier4';
+  const sortScore = mode1.tier === 'bad' ? calculateMode1BadSubScore(mode2, mode3) : finalScore;
 
   return {
     originalIndex,
+    sortScore,
     input,
     tailDigits: input.tailDigits,
     mode1,
@@ -77,6 +84,7 @@ function analyzeForComparison(input: PlateInput, originalIndex: number): Analyze
  * ปรากฏในผลลัพธ์เสมอ (ผู้ใช้ต้องเห็นว่าทำไมใบนั้นถึงแพ้ ไม่ใช่หายไปเฉยๆ) จึงเพิ่มชั้น "mode1=bad
  * ไว้ท้ายเสมอ" ไว้เหนือ compareByQuality อีกที (ทุก strategy) — ส่วนที่เหลือ reuse compareByQuality()
  * ตรงๆ ตาม strategy ('market-first' = คะแนนรวม → เลขท้าย, 'strict' = ไม่มีคู่ Tier 4 ก่อน → คะแนนรวม → เลขท้าย)
+ * ป้ายกลุ่ม mode1=bad เรียงกันเองด้วย m2×10 + m3 (sortScore) แทนการเสมอกันที่ 0 — ป้ายที่ Mode 1 ผ่านลำดับเหมือนเดิมทุกประการ
  *
  * อายตนะ6/ธาตุจีนคำนวณมาแสดงเป็นข้อมูลประกอบเท่านั้น — ไม่ถูกใช้ในการคำนวณ rank เลย
  */
@@ -90,7 +98,11 @@ export function comparePlates(
     const aBad = a.mode1.tier === 'bad';
     const bBad = b.mode1.tier === 'bad';
     if (aBad !== bBad) return aBad ? 1 : -1;
-    return compareByQuality(a, b, strategy);
+    return compareByQuality(
+      { tailDigits: a.tailDigits, finalScore: a.sortScore, hasBadPair: a.hasBadPair },
+      { tailDigits: b.tailDigits, finalScore: b.sortScore, hasBadPair: b.hasBadPair },
+      strategy,
+    );
   });
 
   const rankByIndex = new Map<number, number>();
@@ -102,7 +114,7 @@ export function comparePlates(
       i > 0 &&
       (curr.mode1.tier === 'bad') === (prev.mode1.tier === 'bad') &&
       (!badPairFirst(strategy) || curr.hasBadPair === prev.hasBadPair) &&
-      curr.finalScore === prev.finalScore;
+      curr.sortScore === prev.sortScore;
     if (i > 0 && !tiedWithPrev) rank = i + 1;
     rankByIndex.set(curr.originalIndex, rank);
   }

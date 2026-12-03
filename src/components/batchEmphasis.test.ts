@@ -103,8 +103,9 @@ describe('โหมด "เลขที่เล็งไว้" และกา
     const verdicts = [...html.matchAll(/aria-label="ผลประเมิน: ([^"]+)"/g)].map((m) => m[1]);
     expect(verdicts).toEqual(ranked.map((r) => (r.mode1.verdict ? 'ใช้ได้' : 'ไม่ควรใช้')));
     expect(new Set(verdicts).size).toBe(2);
-    const scores = [...html.matchAll(/<span class="score-figure__value">(\d+)<\/span>/g)].map((m) => Number(m[1]));
-    expect(scores).toEqual(ranked.map((r) => r.finalScore));
+    // [fix/ranking-row-clarity] เดิม: ทุกแถวเป็นตัวเลข finalScore (ป้าย Mode 1 ไม่ดีแสดง 0) → ป้าย Mode 1 ไม่ดีแสดง "ไม่คิดคะแนน"
+    const scores = [...html.matchAll(/<span class="score-figure__value">([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(scores).toEqual(ranked.map((r) => (r.mode1.tier === 'bad' ? 'ไม่คิดคะแนน' : String(r.finalScore))));
     const labels = [...html.matchAll(/<span class="rank-row-label">([^<]+)<\/span>/g)].map((m) => m[1]);
     expect(labels).toEqual(ranked.map((r) => `ช่อง ${r.slotIndex + 1}`));
     // เดิม: ข้อความ "พบคู่เสีย (Mode 2)" ใต้คะแนนทุกแถวที่ hasBadPair — batch-target-unify: เงื่อนไขเดียวกับ badge

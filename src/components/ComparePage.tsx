@@ -102,7 +102,7 @@ export function slotLabel(index: number): string {
 
 /**
  * สร้างข้อความแถบสรุปผู้ชนะ — เหตุผลเรียงตามลำดับชั้นเดียวกับที่ compareByQuality/comparePlates
- * ใช้ตัดสิน rank จริง (mode1=bad ก่อน, แล้ว hasBadPair, แล้วจึง finalScore) เพื่อให้คำอธิบายตรงกับ
+ * ใช้ตัดสิน rank จริง (mode1=bad ก่อน, แล้ว hasBadPair, แล้วจึง finalScore — กลุ่ม mode1=bad ใช้ m2×10 + m3) เพื่อให้คำอธิบายตรงกับ
  * ผลลัพธ์เสมอ ไม่ใช่เดาเอาเอง — ออกแบบให้ทำงานได้กับ N ช่องในอนาคต (ไม่ใช่ hardcode 2 ช่อง) แต่
  * ข้อความละเอียด (ระบุใบที่แพ้ตรงๆ) จะเทียบได้ชัดที่สุดตอนมี 2 ช่องอย่างที่ใช้งานจริงตอนนี้
  */
@@ -140,6 +140,11 @@ export function buildWinnerSummary(
   const loserWithBadPair = losers.find((l) => l.hasBadPair);
   if (strategy === 'strict' && loserWithBadPair && !winner.hasBadPair) {
     return `${winnerName} ดีกว่า — ไม่มีคู่เสีย ในขณะที่อีกใบพบคู่เสีย`;
+  }
+
+  // ทุกใบ Mode 1 ไม่ดี (ไม่คิดคะแนน): อันดับมาจาก m2×10 + m3 (comparePlates) ไม่ใช่คะแนนรวม
+  if (winner.mode1.tier === 'bad') {
+    return `${winnerName} ดีกว่า — ทุกใบอยู่ในกลุ่ม "ไม่ควรใช้" (ไม่คิดคะแนน) แต่ใบนี้คู่เลขและผลรวมเลขหน้า+เลขท้ายดีกว่า`;
   }
 
   return `${winnerName} ดีกว่า — คะแนนรวมสูงกว่า`;
