@@ -700,6 +700,79 @@ details[open] summary::before {
   color: var(--bad);
   line-height: 1.5;
 }
+/* ป้ายระดับคู่เลข (pairRating.ts — แสดงผลเท่านั้น): 4 ระดับแยกกันด้วย token ของธีม
+   EXCELLENT = ทองเต็ม (เหรียญทอง) · FAVORABLE = เขียว · NEUTRAL = ไม่มีพื้น เส้นขอบ · CAUTION = แดงหม่นของธีม (#c8735a ไม่ใช่แดงสด) พื้นเข้ม เส้นประ */
+.pair-rating {
+  border: 1px solid transparent;
+}
+.pair-rating--excellent {
+  background: var(--medal-gold);
+  color: var(--medal-gold-ink);
+}
+.pair-rating--favorable {
+  background: var(--good-bg);
+  color: var(--good-strong);
+}
+.pair-rating--neutral {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+.pair-rating--caution {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-style: dashed;
+  border-color: var(--bad);
+}
+/* Pair Breakdown: คู่ทุกตำแหน่งตามลำดับ เช่น [45: ดีเยี่ยม] [58: ควรระวัง] [89: ดีเยี่ยม] */
+.pair-breakdown {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.pair-breakdown li {
+  font-size: 0.71875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+.pair-rating__note {
+  font-weight: 500;
+}
+/* ป้ายระดับไม่ตัดกลางคำไทย (เช่น "ดี|เยี่ยม", "ส่ง|เสริม" ที่จอ 320px ตัวอักษร 175%) — Chrome ไม่ใช้ word-break: keep-all กับภาษาไทย
+   จึงห่อป้ายด้วย span ไม่ตัดบรรทัด (ป้ายยาวสุด "FAVORABLE (ส่งเสริม)" ยังพอดีกล่องที่ 320px/175%) */
+.pair-rating-label,
+.detail-box .tag.pair-rating {
+  white-space: nowrap;
+}
+.pair-caution-count {
+  margin: 6px 0 0;
+  font-size: 0.71875rem;
+  font-weight: 600;
+  color: var(--bad);
+}
+/* ป้ายกำกับรูปแบบเลข (ตัวตรวจเดิม auctionNumber/popularNumber) — แสดงอย่างเดียว ไม่บวกคะแนน */
+.pattern-tags {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 0.71875rem;
+  color: var(--ink-soft);
+}
+.pattern-tag {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 8px;
+  color: var(--navy);
+  font-weight: 600;
+}
+
 .pair-meaning-list {
   list-style: none;
   margin: 0;
@@ -2435,7 +2508,7 @@ table.ranking-table {
 }
 .font-license dd {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 @media (max-width: 480px) {
   .font-license dl {
