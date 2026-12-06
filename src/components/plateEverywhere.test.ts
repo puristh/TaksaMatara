@@ -47,7 +47,7 @@ describe('ภาพป้ายทุกที่ที่เป็นการ�
 
   it('Batch โหมด "เลขที่เล็งไว้": การ์ดทุกช่องมีภาพป้าย ไม่มีชิปเก่า', () => {
     const restoreState: BatchReturnState = {
-      frontDigit: '9', letter1: 'ก', letter2: 'บ', excludeAuction: false, excludePopular: false, rowLimit: 10,
+      frontDigit: '9', letter1: 'ก', letter2: 'บ', excludeAuction: false, rowLimit: 10,
       favoriteDigits: ['', '', ''], targetTails: ['9999', '2295', '1234', '', '', '', '', '', '', ''],
     };
     const html = renderToStaticMarkup(createElement(RankingPanel as (p: { restoreState?: BatchReturnState }) => ReturnType<typeof RankingPanel>, { restoreState }));
@@ -75,7 +75,7 @@ describe('ภาพป้ายทุกที่ที่เป็นการ�
   // จอกว้างเป็นภาพย่อ + ข้อความ sr-only, จอแคบเป็นการ์ด (ตรวจละเอียดใน RankingPanel.test.ts)
   it('Batch ตาราง ranking: ทุกแถวมีภาพป้ายย่อ + ข้อความเลขทะเบียน sr-only — ภาพเต็มอยู่ในแถวที่กดดูรายละเอียด', () => {
     const restoreState: BatchReturnState = {
-      frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false, rowLimit: 10, favoriteDigits: ['', '', ''],
+      frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, rowLimit: 10, favoriteDigits: ['', '', ''],
     };
     const html = renderToStaticMarkup(createElement(RankingPanel as (p: { restoreState?: BatchReturnState }) => ReturnType<typeof RankingPanel>, { restoreState }));
     // เดิม: <td class="plate-cell"><figure class="plate-figure plate-figure--compact" — ป้ายเล็กเป็นปุ่มขยาย (batch-emphasis รอบ 2)

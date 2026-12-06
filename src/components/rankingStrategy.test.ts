@@ -72,17 +72,20 @@ describe('ส่วน 4: badge คู่ Tier 4 ระบุคู่จริ�
     const m = modesOf(plate('4516'));
     expect(m.mode2.tier).toBe('tier1');
     expect(m.mode2.pairDetails.at(-1)).toMatchObject({ pair: '16', tier: 'tier2_5', isDominant: true });
-    expect(dominantPairLine(m.mode2)).toBe('16 = Tier 2.5');
+    // [feat/pair-rating-labels] ป้ายระดับใหม่ (pairRating.ts): เดิม '16 = Tier 2.5' / tag 'Tier 1'
+    expect(dominantPairLine(m.mode2)).toBe('16 = FAVORABLE (ส่งเสริม)');
     const html = renderToStaticMarkup(createElement(ModeDetailPanel, { input: plate('4516'), ...m }));
-    expect(html).toContain('<div class="meaning">16 = Tier 2.5</div>');
-    expect(html).not.toContain('16 = Tier 1');
+    expect(html).toContain('<div class="meaning">16 = <span class="pair-rating-label">FAVORABLE (ส่งเสริม)</span></div>');
+    expect(html).not.toContain('16 = EXCELLENT');
     // ป้าย tag ยังแสดง Tier รวม (ผลตัดสินของกล่อง Pattern ไม่เปลี่ยน)
-    expect(html).toMatch(/class="tag"[^>]*>Tier 1<\/span>/);
+    expect(html).toMatch(/class="tag pair-rating pair-rating--excellent">EXCELLENT \(ดีเยี่ยม\)<\/span>/);
   });
 
-  it('คู่หลักเป็น Tier 4 → ต่อท้าย "(ไม่ดี)" · คู่หลักดีแต่มีคู่อื่น Tier 4 → ไม่ต่อท้าย ("1245": 45 = Tier 1)', () => {
-    expect(dominantPairLine(calculateMode2('4512'))).toBe('12 = Tier 4 (ไม่ดี)');
-    expect(dominantPairLine(calculateMode2('1245'))).toBe('45 = Tier 1');
+  it('คู่หลักเป็น Tier 4 → CAUTION (ควรระวัง) · คู่หลักดีแต่มีคู่อื่น Tier 4 → แสดงระดับของคู่หลักเอง ("1245": 45 = EXCELLENT)', () => {
+    // [fix/soft-wording] เดิม '12 = Tier 4 (มีองค์ประกอบที่ควรระวัง)' (ทั่วไป) / '12 = Tier 4 (ไม่ดี)' (คัดเข้ม) / '45 = Tier 1'
+    // [feat/pair-rating-labels] ป้ายชุดเดียวทั้งสองโหมด (dominantPairLine ไม่รับ strategy แล้ว)
+    expect(dominantPairLine(calculateMode2('4512'))).toBe('12 = CAUTION (ควรระวัง)');
+    expect(dominantPairLine(calculateMode2('1245'))).toBe('45 = EXCELLENT (ดีเยี่ยม)');
   });
 });
 
@@ -193,7 +196,7 @@ describe('ส่วน 1/2/5: ตลาด "ดีมาก"+มีคู่ Tie
 // ---------------------------------------------------------------------------------------------------------
 describe('ส่วน 3: คำเตือนนุ่มนวลข้อความเดียวกันทุกหน้า (โหมดทั่วไป) · ถ้อยคำเดิมในโหมดคัดเข้ม', () => {
   const base: BatchReturnState = {
-    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false,
+    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false,
     rowLimit: 30, favoriteDigits: ['', '', '', ''],
   };
   const targets = ['01', '1245', '45', '', '', '', '', '', '', ''];
@@ -336,7 +339,7 @@ describe('ส่วน 2: เปิด/ปิดโหมดคัดเข้�
 // ---------------------------------------------------------------------------------------------------------
 describe('โหมดคัดเข้ม: ป้ายที่มีคู่ Tier 4 แสดง verdict "ไม่ควรใช้" · โหมดทั่วไปไม่เปลี่ยน', () => {
   const base: BatchReturnState = {
-    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false,
+    frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false,
     rowLimit: 30, favoriteDigits: ['', '', '', ''],
   };
   const targets = ['1245', '45', '', '', '', '', '', '', '', ''];

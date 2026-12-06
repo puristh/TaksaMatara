@@ -294,23 +294,25 @@ describe('generateTopCandidates — favoriteDigits (backward compatible when unu
     // every "8"-tail is promoted ahead of "45"/"54"/"55" (finalScore=252) and "14"
     // (finalScore=242), despite those clean tails scoring far higher on finalScore alone —
     // favoriteMatchScore is the primary key now, finalScore only breaks ties within it
+    // [fix/mode1-sum-table] เดิม ['28','82','89','98','48','84','45','54','55','14'] (6 ตัวแรก favoriteMatchScore=4):
+    // "89"/"98" (8ขค ผลรวม 31) เดิมอยู่ใน MODE1_GOOD แต่ตอนนี้ 31 ย้ายไป MODE1_BAD → ถูกคัดออก (Mode 1 ไม่ดี) จึงเหลือ 4 ตัว
     expect(withFavorite.map((c) => c.tailDigits)).toEqual([
       '28',
       '82',
-      '89',
-      '98',
       '48',
       '84',
       '45',
       '54',
       '55',
       '14',
+      '19',
+      '36',
     ]);
-    expect(withFavorite.slice(0, 6).every((c) => c.favoriteMatchScore === 4)).toBe(true);
-    expect(withFavorite.slice(6).every((c) => c.favoriteMatchScore === 0)).toBe(true);
+    expect(withFavorite.slice(0, 4).every((c) => c.favoriteMatchScore === 4)).toBe(true);
+    expect(withFavorite.slice(4).every((c) => c.favoriteMatchScore === 0)).toBe(true);
   });
 
-  it('finalScore only acts as a tie-break within a shared favoriteMatchScore group — verified on the real favoriteMatchScore=4 group ("28"/"82"/"89"/"98"/"48"/"84", finalScore 222/151/122)', () => {
+  it('finalScore only acts as a tie-break within a shared favoriteMatchScore group — verified on the real favoriteMatchScore=4 group ("28"/"82"/"48"/"84", finalScore 222/122 — เดิมมี "89"/"98" ที่ 151 ด้วย ดู [fix/mode1-sum-table] ด้านล่าง)', () => {
     const withFavorite = generateTopCandidates(front, letters, 2, false, false, 200, [
       '8',
       null,
@@ -321,11 +323,11 @@ describe('generateTopCandidates — favoriteDigits (backward compatible when unu
     // descending within the tied favoriteMatchScore, exactly like the pre-favorites
     // comparator did within a tied finalScore
     const cleanFav4Group = withFavorite.filter((c) => c.favoriteMatchScore === 4 && !c.hasBadPair);
+    // [fix/mode1-sum-table] เดิมมี { t: '89', final: 151 }, { t: '98', final: 151 } คั่นระหว่าง 82 กับ 48 —
+    // ผลรวม 31 ย้ายไป MODE1_BAD ทำให้ 89/98 ถูกคัดออก (ลำดับของ 4 ตัวที่เหลือเหมือนเดิม)
     expect(cleanFav4Group.map((c) => ({ t: c.tailDigits, final: c.finalScore }))).toEqual([
       { t: '28', final: 222 },
       { t: '82', final: 222 },
-      { t: '89', final: 151 },
-      { t: '98', final: 151 },
       { t: '48', final: 122 },
       { t: '84', final: 122 },
     ]);
@@ -392,22 +394,26 @@ describe('generateTopCandidates — favoriteMatchScore always outranks finalScor
   const front = 8;
   const letters: [string, string] = ['ข', 'ง'];
   const favoriteDigits = ['9', '8', '5', '4'];
-  const family899 = ['899', '989', '998'];
-  const family599 = ['599', '959', '995'];
+  // [fix/mode1-sum-table] เดิม family899 = ['899','989','998'] (finalScore 151, favoriteMatchScore 11) vs family599 =
+  // ['599','959','995'] (152, 10) — 8ขง+899 = ผลรวม 38 ซึ่งย้ายจาก MODE1_GOOD ไป MODE1_BAD ทำให้ family899 ถูกคัดออก
+  // จึงสลับเป็นคู่เทียบใหม่ที่ยังแสดงหลักการเดิม (favoriteMatchScore สูงกว่าชนะ แม้ finalScore ต่ำกว่า):
+  // ['888'] (finalScore 222, favoriteMatchScore 9) เหนือ ['699','996'] (252, 8)
+  const family899 = ['888'];
+  const family599 = ['699', '996'];
 
-  it('sanity: the two families really do have finalScore 151 vs 152, and the lower-finalScore family really does have the higher favoriteMatchScore', () => {
+  it('sanity: the two families really do have finalScore 222 vs 252 (เดิม 151 vs 152), and the lower-finalScore family really does have the higher favoriteMatchScore', () => {
     const all = generateTopCandidates(front, letters, 3, false, false, 1000, favoriteDigits);
     const byTail = new Map(all.map((c) => [c.tailDigits, c]));
 
     for (const t of family899) {
-      expect(byTail.get(t)).toMatchObject({ finalScore: 151, favoriteMatchScore: 11 });
+      expect(byTail.get(t)).toMatchObject({ finalScore: 222, favoriteMatchScore: 9 });
     }
     for (const t of family599) {
-      expect(byTail.get(t)).toMatchObject({ finalScore: 152, favoriteMatchScore: 10 });
+      expect(byTail.get(t)).toMatchObject({ finalScore: 252, favoriteMatchScore: 8 });
     }
   });
 
-  it('the favoriteMatchScore=11 family (899/989/998) ranks entirely above the favoriteMatchScore=10 family (599/959/995), despite scoring lower on finalScore', () => {
+  it('the favoriteMatchScore=9 family (888) ranks entirely above the favoriteMatchScore=8 family (699/996), despite scoring lower on finalScore (เดิม 11 family 899/989/998 vs 10 family 599/959/995)', () => {
     const all = generateTopCandidates(front, letters, 3, false, false, 1000, favoriteDigits);
     const indexOf = (t: string) => all.findIndex((c) => c.tailDigits === t);
 
@@ -487,7 +493,7 @@ describe('generateTopCandidates — favoriteMatchScore always outranks finalScor
 // เพิ่มอาร์กิวเมนต์ strategy='strict' ให้ทุกการเรียก ส่วน expectation คงเดิมทุกตัว (โหมดทั่วไปทดสอบใน rankingStrategy.test.ts)
 describe('generateTopCandidates — [strict] hasBadPair (Mode 2 คู่เสีย) always sorts to the very bottom, even above a lower-finalScore clean candidate', () => {
   // front=8, letters=[ข,ง], tailLength=2 gives a small, fully-enumerable pool (67 qualifying
-  // candidates after mode1=bad filtering) split cleanly into 33 hasBadPair=false ("group A")
+  // candidates after mode1=bad filtering — ตอนนี้ 64 หลังย้าย 28 ไป MODE1_BAD) split cleanly into 30 hasBadPair=false ("group A")
   // and 34 hasBadPair=true ("group B") candidates — verified via direct execution below.
   const front = 8;
   const letters: [string, string] = ['ข', 'ง'];
@@ -497,14 +503,15 @@ describe('generateTopCandidates — [strict] hasBadPair (Mode 2 คู่เส�
     for (const c of all) {
       expect(c.hasBadPair).toBe(c.mode2.tier === 'tier4');
     }
-    expect(all.filter((c) => !c.hasBadPair).length).toBe(33);
+    // [fix/mode1-sum-table] เดิม 33 — 79/97/88 (8ขง ผลรวม 28) ย้ายไป MODE1_BAD จึงถูกคัดออก (ทั้งสามเป็นกลุ่ม hasBadPair=false)
+    expect(all.filter((c) => !c.hasBadPair).length).toBe(30);
     expect(all.filter((c) => c.hasBadPair).length).toBe(34);
   });
 
   it('all hasBadPair=false candidates come strictly before all hasBadPair=true candidates — no interleaving, regardless of finalScore', () => {
     const all = generateTopCandidates(front, letters, 2, false, false, 200, undefined, 'strict');
     const firstBadIndex = all.findIndex((c) => c.hasBadPair);
-    expect(firstBadIndex).toBe(33);
+    expect(firstBadIndex).toBe(30); // [fix/mode1-sum-table] เดิม 33 (ดูด้านบน)
     expect(all.slice(0, firstBadIndex).every((c) => !c.hasBadPair)).toBe(true);
     expect(all.slice(firstBadIndex).every((c) => c.hasBadPair)).toBe(true);
   });

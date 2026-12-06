@@ -34,7 +34,7 @@ type Panel = (p: {
 const FRONT = 1;
 const LETTERS: [string, string] = ['ก', 'ข'];
 const base: BatchReturnState = {
-  frontDigit: String(FRONT), letter1: LETTERS[0], letter2: LETTERS[1], excludeAuction: false, excludePopular: false,
+  frontDigit: String(FRONT), letter1: LETTERS[0], letter2: LETTERS[1], excludeAuction: false,
   rowLimit: 30, favoriteDigits: ['', '', '', ''], // Top 30: มีเลขประมูล เลขสวย และเลขธรรมดาครบ (Top 10 ไม่มีเลขสวย)
 };
 const noop = () => {};
@@ -62,7 +62,7 @@ function rowsOf(html: string, layout: RankingLayout): string[] {
 /** ตัด "ช่อง N" และ id (ต่างกันตามโหมดโดยตั้งใจ: "<tab>-<เลขท้าย>" กับ "target-<ช่อง>") */
 const strip = (row: string) =>
   row
-    .replace(/<span class="rank-row-label">ช่อง \d+<\/span>/g, '')
+    .replace(/<span class="rank-row-label">เลขที่ \d+<\/span>/g, '')
     .replace(/ (id|aria-controls)="[^"]*"/g, ' $1="X"')
     .replace(/url\(#[^)]*\)/g, 'url(#X)'); // id ภายใน SVG ป้าย (useId) ต่างกันทุกครั้งที่ render
 /** อันดับต่างกันได้ (Top N นับ 1..N, เลขที่เล็งไว้ช่องเดียวเป็นอันดับ 1) — ใช้เทียบแถวที่ 2 ขึ้นไป */
@@ -82,7 +82,7 @@ describe.each<RankingLayout>(['table', 'compact'])('สองโหมดใช�
       cands.forEach((c, i) => {
         const targetHtml = render(layout, { targetTails: targetTails(c.tailDigits) }, expanded ? ['target-0'] : []);
         const [targetRow] = rowsOf(targetHtml, layout);
-        expect(targetRow).toContain('<span class="rank-row-label">ช่อง 1</span>');
+        expect(targetRow).toContain('<span class="rank-row-label">เลขที่ 1</span>');
         expect(normalRows[i]).not.toContain('rank-row-label');
         // อันดับ 1 ทั้งคู่ → เทียบทั้งแถวตรงตัว · แถวอื่นเทียบโดยตัดเลขอันดับ (สี medal ตามอันดับ)
         if (i === 0) expect(strip(targetRow)).toBe(strip(normalRows[i]));
@@ -119,7 +119,13 @@ describe('badge และลิงก์เช็กวันเกิดใน�
       // [fix/ranking-market-first] เดิม b-(good|bad) "[✓⚠] คู่เลขที่ปรากฏ: " → โหมดทั่วไป: ไม่มีคู่ Tier 4 = b-good "✓ คู่เลขที่ปรากฏ: …",
       // มีคู่ Tier 4 = b-mid (สีกลาง ไม่ใช่แดง) "— มีคู่เลขที่ควรพิจารณา: …"
       expect(row).toMatch(/class="badge b-good">✓ คู่เลขที่ปรากฏ: |class="badge b-mid">— มีคู่เลขที่ควรพิจารณา: /);
-      expect(row).toMatch(/class="badge b-(good|mid)">[✓—] ผลรวมตัวเลข: /);
+      // [fix/ranking-row-clarity] เดิม "ผลรวมตัวเลข: " → "ผลรวมเลขหน้า+เลขท้าย: " (Mode 3 รวมเลขหน้า) + badge ใหม่ "ผลรวมทั้งป้าย: " (Mode 1)
+      // (ส่วนที่ห้ามตัดกลางคำห่อด้วย <span class="badge-nowrap"> — ตัดออกก่อนเทียบข้อความ)
+      const plain = row
+        .replace(/<span class="badge-nowrap">([^<]*)<\/span>/g, '$1')
+        .replace(/<span class="badge-text">([^<]*)<\/span>/g, (_m, t: string) => t.replace('\u00a0', ' '));
+      expect(plain).toMatch(/class="badge b-(good|mid)">[✓—] ผลรวมเลขหน้า\+เลขท้าย: /);
+      expect(plain).toMatch(/class="badge b-(good|bad)">[✓⚠] ผลรวมทั้งป้าย: \d+ \((ดีมาก|ดี|ไม่ดี)\)/);
       expect(row).toContain('class="birthday-compat-link">เช็คกับวันเกิด →</button>');
       expect(row).toContain('<span class="ranking-expand-text">ดูรายละเอียด</span>');
     }
@@ -150,12 +156,14 @@ describe('ข้อมูลแถวโหมดเลขที่เล็ง�
       expect({ ...t, key: '', label: undefined }).toEqual({ ...n, key: '' });
     }
   });
-  it('เลขที่โหมดปกติคัดออก (verdict ไม่ควรใช้ / คู่เสีย) ก็มี badge ครบ 2 ตัวจาก engine ตัวเดียวกัน', () => {
+  // [fix/ranking-row-clarity] เดิม "badge ครบ 2 ตัว" / toHaveLength(2) → 3 ตัว (เพิ่ม "ผลรวมทั้งป้าย" จาก Mode 1 เป็นตัวแรก)
+  it('เลขที่โหมดปกติคัดออก (verdict ไม่ควรใช้ / คู่เสีย) ก็มี badge ครบ 3 ตัวจาก engine ตัวเดียวกัน', () => {
     const ranked = rankTargetTails(FRONT, LETTERS, ['1234', '9999', '12', '15', '5555', '', '', '', '', '']);
     expect(ranked.some((r) => !r.mode1.verdict)).toBe(true);
     for (const r of ranked) {
       const t = targetRowData(r, 'd');
-      expect(t.badges).toHaveLength(2);
+      expect(t.badges).toHaveLength(3);
+      expect(t.badges[0].text).toBe(`ผลรวมทั้งป้าย: ${r.mode1.total} (${r.mode1.tier === 'bad' ? 'ไม่ดี' : r.mode1.tier === 'good' ? 'ดี' : 'ดีมาก'})`);
       expect(t.verdict).toBe(r.mode1.verdict);
       expect(t.finalScore).toBe(r.finalScore);
       expect(t.rank).toBe(r.rank);
