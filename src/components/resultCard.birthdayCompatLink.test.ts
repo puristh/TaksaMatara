@@ -79,7 +79,6 @@ describe('existing Batch ranking -> Tab 3 link is unaffected', () => {
       letter1: 'ก',
       letter2: 'ข',
       excludeAuction: false,
-      excludePopular: true,
     };
     const ctx = buildBatchReturnContext(formState);
     expect(ctx.returnTo).toBe('batch');

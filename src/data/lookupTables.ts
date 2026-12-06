@@ -173,9 +173,17 @@ export const MODE1_EXCELLENT: number[] = [
  * - เพิ่ม 72 เข้าลิสต์นี้ (เดิมเป็นช่องโหว่ไม่มีข้อมูล ต้อง fallback ไปตาราง Tier ของ Mode 2)
  * - 39 ยืนยันแล้วว่าจัดอยู่ที่นี่ถูกต้องอยู่แล้ว (ไม่ใช่ช่องโหว่ตามที่งานวิจัยรอบใหม่สันนิษฐานไว้
  *   — เช็คโค้ดจริงแล้วพบว่ามีอยู่แล้วตั้งแต่ก่อนหน้านี้)
+ *
+ * [fix/mode1-sum-table] เทียบตลาด (ref/compare/sum-consensus.csv — ไฟล์ ref/ ไม่ได้ commit):
+ * - เพิ่ม 60 ตรงๆ (เดิมได้ "ไม่ดี" จากกฎเลข 0 ซึ่งใช้กับคู่เลข/pattern เท่านั้น ไม่ใช้กับผลรวม):
+ *   do-doung "ดีมาก", tabien2you 8.5 (ดี**), myhora 3 ดาว
+ * - ย้าย 28, 31, 38 ออกไป MODE1_BAD: do-doung "อาภัพ (ร้าย)" / "ให้โทษ (คู่ศัตรู)" / "เลขร้าย",
+ *   myhora 2 / 1 / 1 ดาว, tabien2you 8 / 4.5 / 7 — เว็บอย่างน้อย 2 จาก 3 เอนลบ
+ * หมายเหตุ: เกณฑ์ "เอนลบ" มาจากคำสรุปและป้ายคำของเว็บในไฟล์ที่ผู้ใช้วางไว้ (สรุปด้วยคำของ Claude ไม่ใช่
+ * ข้อมูลต้นฉบับ และไม่ได้ตรวจกับหน้าเว็บจริง) เป็นแนวโน้มประกอบการตัดสินใจของเจ้าของ ไม่ใช่ข้อเท็จจริงยืนยัน
  */
 export const MODE1_GOOD: number[] = [
-  2, 8, 13, 16, 18, 22, 25, 26, 28, 31, 32, 35, 38, 39, 47, 52, 53, 69, 72, 79,
+  2, 8, 13, 16, 18, 22, 25, 26, 32, 35, 39, 47, 52, 53, 60, 69, 72, 79,
 ];
 
 /**
@@ -188,19 +196,20 @@ export const MODE1_GOOD: number[] = [
  * - 17 ยืนยันแล้วว่าจัดอยู่ที่นี่ถูกต้องอยู่แล้ว (เช็คโค้ดจริงแล้วพบว่ามีอยู่แล้วตั้งแต่ก่อนหน้านี้
  *   ไม่ใช่ช่องโหว่ตามที่งานวิจัยรอบใหม่สันนิษฐานไว้)
  * - 27 ไม่แตะ ยืนยันตรงกันแล้วว่าถูกต้องอยู่แล้ว
+ *
+ * [fix/mode1-sum-table] เพิ่ม 28, 31, 38 (ย้ายมาจาก MODE1_GOOD — เหตุผลและข้อจำกัดของแหล่งข้อมูลดูที่
+ * comment ของ MODE1_GOOD) · 10, 20, 30 อยู่ในรายการนี้ด้วยข้อมูลตรงๆ ไม่ใช่เพราะมีเลข 0 (ผลรวมไม่มีกฎเลข 0 แล้ว)
  */
 export const MODE1_BAD: number[] = [
-  3, 7, 10, 11, 12, 17, 20, 21, 27, 29, 30, 33, 34, 37, 43, 48, 49, 57, 58, 61,
-  62, 73, 94,
+  3, 7, 10, 11, 12, 17, 20, 21, 27, 28, 29, 30, 31, 33, 34, 37, 38, 43, 48, 49,
+  57, 58, 61, 62, 73, 94,
 ];
 
 /**
- * bad_rule: "รวมเลขทุกตัวที่มีเลข 0 ประกอบด้วย" (เช่น 10,20,30...)
- * ใช้กฎเดียวกับ tier4_rule (มีเลข 0 เป็นส่วนประกอบ) เพราะ brief ระบุคำอธิบายแบบเดียวกัน
+ * [fix/mode1-sum-table] ผลรวม Mode 1 ไม่มี "กฎเลข 0" อีกแล้ว — กฎ "มีเลข 0 ประกอบ" (isTier4ByZeroRule) ใช้กับคู่เลข/
+ * pattern (Mode 2) เท่านั้น ผลรวมที่มีเลข 0 ไม่ได้แปลว่าไม่ดี (ข้อเท็จจริงจากเจ้าของ) · เดิมมี isMode1BadByZeroRule
+ * (= isTier4ByZeroRule) ทำให้ 1 กับ 60 ได้ "ไม่ดี" โดยไม่มีข้อมูล — ลบฟังก์ชันนี้แล้ว (60 ย้ายเข้า MODE1_GOOD ตรงๆ)
  */
-export function isMode1BadByZeroRule(n: number): boolean {
-  return isTier4ByZeroRule(n);
-}
 
 /**
  * คำอธิบายระดับ tier ของ Mode 1 สำหรับ detail panel — ข้อความระดับกลุ่ม ไม่ผูกกับเลขเฉพาะเจาะจง
@@ -268,6 +277,22 @@ export type TierTableLookupResult = { tier: TierKey; note?: string } | null;
  * ลำดับการเช็ค: tier1 > tier2 > tier2_5 > tier3 > tier4 (explicit list) > tier4 (zero rule)
  */
 export function lookupTier(pair: string): TierTableLookupResult {
+  const explicit = lookupTierExplicit(pair);
+  if (explicit) return explicit;
+  const n = Number(pair);
+  const reversed = pair.length === 2 ? pair[1] + pair[0] : pair;
+  const rn = Number(reversed);
+  if (isTier4ByZeroRule(n) || isTier4ByZeroRule(rn)) return { tier: 'tier4' };
+
+  return null;
+}
+
+/**
+ * lookupTier ส่วนที่เป็นรายการตรงๆ (tier1 > tier2 > tier2_5 > tier3 > tier4 explicit) **ไม่รวมกฎเลข 0**
+ * — ผลลัพธ์ของทุกคู่เหมือน lookupTier เดิมทุกประการ ยกเว้นคู่ที่เดิมได้ tier4 จากกฎเลข 0 อย่างเดียว (จะได้ null)
+ * ใช้โดย fallback ของ Mode 1 (mode1.ts) เพื่อไม่ให้กฎเลข 0 ของคู่เลขไหลเข้าไปตัดสินผลรวม
+ */
+export function lookupTierExplicit(pair: string): TierTableLookupResult {
   const n = Number(pair);
   const reversed = pair.length === 2 ? pair[1] + pair[0] : pair;
   const rn = Number(reversed);
@@ -280,7 +305,6 @@ export function lookupTier(pair: string): TierTableLookupResult {
   if (reversed in TIER2_5) return { tier: 'tier2_5', note: TIER2_5[reversed] };
   if (inList(TIER3)) return { tier: 'tier3' };
   if (inList(TIER4_EXPLICIT)) return { tier: 'tier4' };
-  if (isTier4ByZeroRule(n) || isTier4ByZeroRule(rn)) return { tier: 'tier4' };
 
   return null;
 }

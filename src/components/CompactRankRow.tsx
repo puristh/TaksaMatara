@@ -122,6 +122,8 @@ interface CompactRankRowProps {
   plateWidth: number;
   verdict: boolean;
   score: number;
+  /** ป้ายที่ Mode 1 ไม่ดี: แสดง "ไม่คิดคะแนน" แทนตัวเลข */
+  unscored?: boolean;
   /** ป้ายเล็กใต้ป้ายอันดับ เช่น "ช่อง 3" (โหมดเลขที่เล็งไว้) */
   label?: string;
   expanded: boolean;
@@ -142,6 +144,7 @@ export function CompactRankRow({
   plateWidth,
   verdict,
   score,
+  unscored,
   label,
   expanded,
   detailId,
@@ -166,7 +169,7 @@ export function CompactRankRow({
         </span>
         <span className="rank-row-side">
           <VerdictPill verdict={verdict} />
-          <ScoreFigure score={score} rank={rank} />
+          <ScoreFigure score={score} rank={rank} unscored={unscored} />
         </span>
         <span className="rank-row-toggle">
           <ExpandButton expanded={expanded} controls={detailId} onToggle={onToggle} />
