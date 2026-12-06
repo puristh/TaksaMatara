@@ -24,7 +24,7 @@ type Panel = (p: {
   onViewBirthdayCompat?: () => void;
 }) => ReturnType<typeof RankingPanel>;
 const state = (extra: Partial<BatchReturnState> = {}): BatchReturnState => ({
-  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false, rowLimit: 10, favoriteDigits: ['', '', '', ''], ...extra,
+  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, rowLimit: 10, favoriteDigits: ['', '', '', ''], ...extra,
 });
 const render = (layout: RankingLayout, initialExpanded: string[] = [], extra: Partial<BatchReturnState> = {}) =>
   renderToStaticMarkup(

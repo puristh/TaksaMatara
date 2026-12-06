@@ -58,6 +58,16 @@ export function calculateRankingScore(
   return mode1Score * 100 + mode2Score * 10 + mode3Score * 1;
 }
 
+/**
+ * คะแนนรองของป้ายที่ Mode 1 ไม่ดี = m2×10 + m3 (ตารางคะแนน Mode 2/3 ชุดเดียวกับ calculateRankingScore)
+ * ใช้เฉพาะ comparePlates (หน้าเปรียบเทียบ + โหมด "เลขที่เล็งไว้") เพื่อเรียงป้ายกลุ่มนี้กันเองที่ท้ายตาราง แทนการเสมอกันหมด
+ * ไม่ใช่คะแนนที่แสดง (ป้ายกลุ่มนี้แสดง "ไม่คิดคะแนน") และไม่มีผลกับ Batch ปกติ (กรอง Mode 1 ไม่ดีทิ้งตั้งแต่ต้น)
+ */
+export function calculateMode1BadSubScore(mode2: Mode2Result, mode3: Mode3Result): number {
+  const mode2Score = mode2.pairsFound.length === 0 ? 1 : MODE2_TIER_SCORE[mode2.tier];
+  return mode2Score * 10 + MODE3_SCORE[mode3.tier];
+}
+
 export interface RankingCandidate {
   tailDigits: string;
   input: PlateInput;
@@ -132,7 +142,7 @@ export function generateTopCandidates(
     const finalScore = calculateRankingScore(mode1, mode2, mode3);
     if (finalScore === null) continue;
 
-    const { verdict, badges } = combineVerdictAndBadges(mode1, mode2, mode3, strategy);
+    const { verdict, badges } = combineVerdictAndBadges(mode1, mode2, mode3, strategy, input.frontDigit !== null);
 
     const favoriteMatchScore = calculateFavoriteMatchScore(tailDigits, favorites);
     const matchedFavoriteDigits = getMatchedFavoriteDigits(tailDigits, favorites);

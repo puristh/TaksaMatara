@@ -31,7 +31,7 @@ import {
  */
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
 const state = (rowLimit: RowLimit): BatchReturnState => ({
-  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, excludePopular: false, rowLimit, favoriteDigits: ['', '', '', ''],
+  frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false, rowLimit, favoriteDigits: ['', '', '', ''],
 });
 const render = (rowLimit: RowLimit, layout: RankingLayout) =>
   renderToStaticMarkup(

@@ -40,7 +40,7 @@ export function Ayatana6Page({ input, onBack, backLabel }: Ayatana6PageProps) {
       {!input || !result ? (
         <div className="ayatana6-empty">
           ยังไม่มีข้อมูลทะเบียนให้วิเคราะห์ — กลับไปหน้า &quot;วิเคราะห์เลขเดี่ยว&quot; หรือ
-          &quot;แนะนำเลขทะเบียน (Batch)&quot; แล้วกดลิงก์ &quot;ดูมุมมองอายตนะ6&quot;
+          &quot;คัดเลขเด่นประจำหมวด&quot; แล้วกดลิงก์ &quot;ดูมุมมองอายตนะ6&quot;
           จากรายละเอียดการคำนวณของทะเบียนที่ต้องการก่อน
         </div>
       ) : (

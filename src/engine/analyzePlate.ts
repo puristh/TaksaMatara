@@ -20,7 +20,13 @@ export function analyzePlate(input: PlateInput, options: AnalyzePlateOptions = {
   const auction = detectAuctionNumber(input.tailDigits);
   const popular = detectPopularNumber(input.tailDigits);
 
-  const { verdict, badges } = combineVerdictAndBadges(mode1, mode2, mode3, options.strategy);
+  const { verdict, badges } = combineVerdictAndBadges(
+    mode1,
+    mode2,
+    mode3,
+    options.strategy,
+    input.frontDigit !== null,
+  );
   const { hiddenByDefault, extraBadge } = resolveAuctionConflict(
     auction,
     mode2.tier,

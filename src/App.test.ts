@@ -38,13 +38,12 @@ describe('App — returnContext resolution for the five-element/ayatana6/birthda
     expect(BACK_LABEL[resolved.returnTo]).toBe('← กลับไปวิเคราะห์เลขเดี่ยว');
   });
 
-  it('full simulated flow: RankingPanel row (front=8, letters=[ข,ง], excludeAuction=false, excludePopular=true, rowLimit=20, favoriteDigits=[9,8,5,4]) → click "ดูมุมมองธาตุจีน 5 ธาตุ" → App.tsx stores returnContext → click "back" → view becomes batch AND every form field is restored exactly', () => {
+  it('full simulated flow: RankingPanel row (front=8, letters=[ข,ง], excludeAuction=false, rowLimit=20, favoriteDigits=[9,8,5,4]) → click "ดูมุมมองธาตุจีน 5 ธาตุ" → App.tsx stores returnContext → click "back" → view becomes batch AND every form field is restored exactly', () => {
     const filledFormState: BatchReturnState = {
       frontDigit: '8',
       letter1: 'ข',
       letter2: 'ง',
       excludeAuction: false,
-      excludePopular: true,
       rowLimit: 20,
       favoriteDigits: ['9', '8', '5', '4'],
     };
@@ -76,7 +75,6 @@ describe('App — returnContext resolution for the five-element/ayatana6/birthda
       letter1: 'ก',
       letter2: 'ข',
       excludeAuction: true,
-      excludePopular: false,
       rowLimit: 30,
       favoriteDigits: ['3', '', '7', ''],
     };
@@ -97,7 +95,6 @@ describe('App — returnContext resolution for the five-element/ayatana6/birthda
       letter1: 'ข',
       letter2: 'ง',
       excludeAuction: false,
-      excludePopular: true,
       rowLimit: 20,
       favoriteDigits: ['9', '8', '5', '4'],
     };
