@@ -1,3 +1,4 @@
+// [fix/ranking-row-clarity] badge Mode 3 เดิม "ผลรวมตัวเลข: …" → "ผลรวมเลขหน้า+เลขท้าย: …" (ทุกเคสในไฟล์นี้มีเลขหน้า · ค่าไม่เปลี่ยน)
 import { describe, expect, it } from 'vitest';
 import { analyzePlate } from './analyzePlate';
 
@@ -9,7 +10,7 @@ describe('analyzePlate — brief section 10, cases 1, 3, 4 (match the brief exac
     expect(result.verdict).toBe(true);
     expect(result.badges).toEqual([
       { type: 'positive', text: 'คู่เลขที่ปรากฏ: ไม่มีคู่เสีย' },
-      { type: 'positive', text: 'ผลรวมตัวเลข: ดี (เลข 6)' },
+      { type: 'positive', text: 'ผลรวมเลขหน้า+เลขท้าย: ดี (เลข 6)' },
     ]);
     expect(result.hiddenByDefault).toBe(false);
   });
@@ -22,7 +23,7 @@ describe('analyzePlate — brief section 10, cases 1, 3, 4 (match the brief exac
     expect(result.badges).toEqual([
       // [fix/ranking-market-first] เดิม "13" (คู่ท้ายเสมอ) → ระบุคู่ Tier 4 จริงทุกคู่: "813" มีคู่ 81 และ 13 ซึ่งเป็น Tier 4 ทั้งคู่
       { type: 'warning', text: 'คู่เลขที่ปรากฏ: พบคู่เสีย "81", "13"' },
-      { type: 'positive', text: 'ผลรวมตัวเลข: ดี (เลข 6)' },
+      { type: 'positive', text: 'ผลรวมเลขหน้า+เลขท้าย: ดี (เลข 6)' },
     ]);
   });
 
@@ -36,7 +37,7 @@ describe('analyzePlate — brief section 10, cases 1, 3, 4 (match the brief exac
     expect(result.hiddenByDefault).toBe(false);
     expect(result.badges).toEqual([
       { type: 'positive', text: 'คู่เลขที่ปรากฏ: ไม่มีคู่เสีย' },
-      { type: 'positive', text: 'ผลรวมตัวเลข: ดี (เลข 2)' },
+      { type: 'positive', text: 'ผลรวมเลขหน้า+เลขท้าย: ดี (เลข 2)' },
     ]);
   });
 });
@@ -51,7 +52,7 @@ describe('analyzePlate — documented discrepancies vs. brief section 10', () =>
     expect(result.verdict).toBe(false);
     expect(result.badges).toEqual([
       { type: 'warning', text: 'คู่เลขที่ปรากฏ: พบคู่เสีย "21"' },
-      { type: 'positive', text: 'ผลรวมตัวเลข: ดี (เลข 5)' },
+      { type: 'positive', text: 'ผลรวมเลขหน้า+เลขท้าย: ดี (เลข 5)' },
     ]);
   });
 

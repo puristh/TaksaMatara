@@ -6,6 +6,7 @@ import type { PlateInput, PlateVerdict } from './engine';
 // import { useTheme } from './hooks/useTheme';
 // import { ThemeToggle } from './components/ThemeToggle';
 import { TmHeader } from './components/TmHeader';
+import { SiteDisclaimer } from './components/SiteDisclaimer';
 import { FontScaleControl } from './components/FontScaleControl';
 import { PlateForm } from './components/PlateForm';
 import { ResultCard } from './components/ResultCard';
@@ -190,6 +191,8 @@ export default function App() {
   const results: PlateVerdict[] = plates.map((p) => analyzePlate(p, { showAllAuction, strategy: rankingStrategy }));
   const visibleResults = results.filter((r) => !r.hiddenByDefault);
   const hiddenCount = results.length - visibleResults.length;
+  // ถ้อยคำกลุ่มเลขประมูลที่ถูกซ่อน: โหมดทั่วไปใช้คำสุภาพ ("ติดกลุ่มเลขที่ควรพิจารณา") · โหมดคัดเข้มคงคำเดิม
+  const auctionConflictGroup = rankingStrategy === 'strict' ? 'ติดกลุ่มเลขเสีย' : 'ติดกลุ่มเลขที่ควรพิจารณา';
 
   return (
     <div className="app">
@@ -219,7 +222,7 @@ export default function App() {
               className={view === 'batch' ? 'active' : ''}
               onClick={handleNavigateBatch}
             >
-              แนะนำเลขทะเบียน (Batch)
+              คัดเลขเด่นประจำหมวด
             </button>
             {BIRTHDAY_COMPAT_ENABLED && (
               <button
@@ -251,17 +254,17 @@ export default function App() {
           <div className="eyebrow">Output Table</div>
           <h1>ผลการวิเคราะห์เลขทะเบียน</h1>
           <div className="sub">
-            Verdict หลักมาจากบทสรุปพลังเลขศาสตร์ทะเบียนรถ (ผลรวมอักษร+ตัวเลข) พร้อม Badge เสริมจาก
+            บทสรุปหลักมาจากบทสรุปพลังเลขศาสตร์ทะเบียนรถ (ผลรวมอักษร+ตัวเลข) พร้อม Badge เสริมจาก
             วิเคราะห์คู่เลขที่ปรากฏ (Pattern คู่เลขท้าย) และสรุปพลังผลรวมเฉพาะชุดตัวเลข (ผลรวมตัวเลข
             reduce) — กด &quot;ดูรายละเอียดการคำนวณ&quot; ในแต่ละใบเพื่อดูผลแยกตามโหมด
           </div>
 
           <div className="legend">
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--good-strong)' }} /> Verdict: ใช้ได้
+              <span className="dot" style={{ background: 'var(--good-strong)' }} /> บทสรุป: ใช้ได้
             </div>
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--bad)' }} /> Verdict: ไม่ควรใช้
+              <span className="dot" style={{ background: 'var(--bad)' }} /> บทสรุป: ไม่ควรใช้
             </div>
             <div className="legend-item">
               <span className="dot" style={{ background: 'var(--good)' }} /> Badge เสริมด้านดี
@@ -287,7 +290,8 @@ export default function App() {
               onChange={(e) => setShowAllAuction(e.target.checked)}
             />
             <label htmlFor="showAllAuction">
-              แสดงเลขประมูลทั้งหมด (รวมที่ติดกลุ่มเลขเสียจากคู่เลขที่ปรากฏ — ปกติจะถูกซ่อนจากรายการหลัก)
+              {/* ถ้อยคำสุภาพในโหมดทั่วไป · โหมดคัดเข้มใช้คำเดิม */}
+              แสดงเลขประมูลทั้งหมด (รวมที่{auctionConflictGroup}จากคู่เลขที่ปรากฏ — ปกติจะถูกซ่อนจากรายการหลัก)
             </label>
           </div>
 
@@ -304,24 +308,25 @@ export default function App() {
 
           {!showAllAuction && hiddenCount > 0 && (
             <div className="hidden-summary">
-              ซ่อนอยู่ {hiddenCount} รายการ (เลขประมูลที่ติดกลุ่มเลขเสียจากคู่เลขที่ปรากฏ) — เปิด
+              ซ่อนอยู่ {hiddenCount} รายการ (เลขประมูลที่{auctionConflictGroup}จากคู่เลขที่ปรากฏ) — เปิด
               &quot;แสดงเลขประมูลทั้งหมด&quot; ด้านบนเพื่อดู
             </div>
           )}
 
           <div className="section-note">
             <strong>หมายเหตุ:</strong> ผลลัพธ์ทั้งหมดอ้างอิงจากความเชื่อเลขศาสตร์ไทยที่รวบรวมจากหลายแหล่ง
-            ไม่ใช่ข้อเท็จจริงทางวิทยาศาสตร์หรือมาตรฐานสากล ใช้เป็นข้อมูลประกอบการตัดสินใจเท่านั้น · Verdict
+            ไม่ใช่ข้อเท็จจริงทางวิทยาศาสตร์หรือมาตรฐานสากล ใช้เป็นข้อมูลประกอบการตัดสินใจเท่านั้น · บทสรุป
             (สีพื้นหลังปุ่ม) มาจากบทสรุปพลังเลขศาสตร์ทะเบียนรถเท่านั้น · Badge แถวล่างมาจากคู่เลขที่ปรากฏ
-            และผลรวมตัวเลข โดยไม่เปลี่ยน Verdict
+            และผลรวมตัวเลข โดยไม่เปลี่ยนบทสรุป
           </div>
         </>
       ) : view === 'batch' ? (
         <>
-          <div className="eyebrow">Batch Ranking</div>
-          <h1>แนะนำเลขทะเบียน (Batch)</h1>
+          <div className="eyebrow">BATCH RANKING</div>
+          <h1>คัดเลขเด่นประจำหมวด</h1>
           <div className="sub">
-            จัดอันดับเลขท้ายที่ดีที่สุด 10 อันดับ แยกตามความยาว 2/3/4 หลัก จากเลขหน้าและหมวดอักษรที่กำหนดตายตัว
+            สแกนหาและจัดอันดับเลขทะเบียนที่ลงตัวที่สุดในหมวดเป้าหมาย แยกตามความยาว 2, 3 และ 4 หลัก
+            เลือกกรองกลุ่มป้ายประมูลออกได้ พร้อมโหมดเปรียบเทียบชุดเลขในใจหรือค้นหาจากตัวเลขมงคลที่ชอบ
             — คะแนนรวมคำนวณจากบทสรุปพลังเลขศาสตร์ทะเบียนรถ (น้ำหนักสูงสุด) + วิเคราะห์คู่เลขที่ปรากฏ +
             สรุปพลังผลรวมเฉพาะชุดตัวเลข เรียงจากคะแนนสูงไปต่ำ
           </div>
@@ -364,6 +369,8 @@ export default function App() {
 
       {/* ลิงก์เล็กท้ายทุกหน้า — ใบอนุญาตของฟอนต์ที่ฝังในภาพป้าย (OFL / GPL + font exception) */}
       <footer className="app-footer">
+        {/* ข้อความปฏิเสธความรับผิดชอบ (ร่าง รอตรวจ) — คอมโพเนนต์เดียว แสดงทุกหน้า */}
+        <SiteDisclaimer />
         <a
           href="#font-licenses"
           onClick={(e) => {

@@ -11,7 +11,7 @@ import { plateProvinceNote, plateVariantFor, resolvePlateProvinceLabel } from '.
 import { rankTier, ScoreFigure, VerdictPill } from './RankEmphasis';
 import { CompactRankRow, ExpandButton, PlateToggleButton, RankWithLabel } from './CompactRankRow';
 import { comparePlates } from '../engine/comparePlates';
-import { combineVerdictAndBadges } from '../engine/combine';
+import { combineVerdictAndBadges, mode1Badge } from '../engine/combine';
 import { detectAuctionNumber } from '../engine/auctionNumber';
 import { detectPopularNumber } from '../engine/popularNumber';
 import { DEFAULT_RANKING_STRATEGY } from '../engine/types';
@@ -51,6 +51,12 @@ const ROW_LIMIT_OPTIONS = [10, 20, 30] as const;
 export type RowLimit = (typeof ROW_LIMIT_OPTIONS)[number];
 
 const FAVORITE_SLOT_LABELS = ['อันดับ 1 (ชอบสุด)', 'อันดับ 2', 'อันดับ 3', 'อันดับ 4'];
+
+/**
+ * หน้านี้ไม่มีตัวเลือก "ไม่รวมเลขสวย" แล้ว (เอา UI ออก) — ส่ง false ให้ engine ตลอด ซึ่งเท่ากับค่าเริ่มต้นเดิม
+ * (ค่าเริ่มต้นเดิมของช่องติ๊ก = ไม่กรองออก) ผลจัดอันดับจึงเหมือนเดิมทุกตัว · state นี้ไม่ได้บันทึกถาวร · พารามิเตอร์ใน engine คงไว้ไม่แตะ
+ */
+const EXCLUDE_POPULAR = false;
 
 type ResultsByLength = Record<TailLength, RankingCandidate[]>;
 
@@ -157,13 +163,55 @@ export function toggleExpandedKey(prev: ReadonlySet<string>, key: string): Set<s
   return next;
 }
 
+/**
+ * ข้อความ badge ที่ตัดบรรทัดได้เฉพาะจุดที่อ่านแล้วไม่ขาดกลางคำ (Chrome ตัดคำไทยกลางคำได้ เช่น "(ไม่|ดี)", "เลข|ท้าย"):
+ * วงเล็บ "(…)" ไม่ตัด · ชื่อที่มี "+" ตัดได้หลัง "+" เท่านั้น — ข้อความ (textContent) เหมือนเดิมทุกตัวอักษร
+ */
+export function badgeNeedsNowrap(text: string): boolean {
+  return /\([^)]*\)/.test(text) || text.slice(0, Math.max(0, text.indexOf(':'))).includes('+');
+}
+
+export function BadgeText({ text }: { text: string }) {
+  const parts = text.split(/(\([^)]*\))/).filter((p) => p !== '');
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part.startsWith('(')) return <span key={i} className="badge-nowrap">{part}</span>;
+        const colon = part.indexOf(':');
+        const name = colon >= 0 ? part.slice(0, colon) : '';
+        if (!name.includes('+')) return <Fragment key={i}>{part}</Fragment>;
+        const chunks = name.split(/(?<=\+)/);
+        return (
+          <Fragment key={i}>
+            {chunks.map((c, ci) => (
+              <span key={ci} className="badge-nowrap">{c}</span>
+            ))}
+            {part.slice(colon)}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
 /** Badge (คู่เลข / ผลรวม / เลขโปรด) ของหนึ่งทะเบียน — ใช้ทั้งแถวตารางและส่วนที่ขยายของแถวกะทัดรัด (ทั้งสองโหมด) */
 function CandidateBadges({ c }: { c: Pick<RankingCandidate, 'badges' | 'matchedFavoriteDigits'> }) {
   return (
     <div className="badges-cell">
       {c.badges.map((badge, bi) => (
         <span key={bi} className={badgeClass(badge.type)}>
-          {badgeIcon(badge.type)} {badge.text}
+          {/* .badge เป็น inline-flex: ห่อไอคอน+ข้อความเป็นก้อนเดียว ไม่ให้แต่ละ span กลายเป็น flex item แยกกัน */}
+          {badgeNeedsNowrap(badge.text) ? (
+            <span className="badge-text">
+              {/* NBSP: ไอคอนไม่หลุดไปอยู่บรรทัดเดียว */}
+              {badgeIcon(badge.type)}{'\u00a0'}
+              <BadgeText text={badge.text} />
+            </span>
+          ) : (
+            <>
+              {badgeIcon(badge.type)} {badge.text}
+            </>
+          )}
         </span>
       ))}
       {c.matchedFavoriteDigits.length > 0 && (
@@ -265,7 +313,6 @@ export interface BatchReturnState {
   letter1: string;
   letter2: string;
   excludeAuction: boolean;
-  excludePopular: boolean;
   rowLimit: RowLimit;
   favoriteDigits: string[];
   /** optional เพื่อให้ state ที่สร้างก่อนมีโหมด "เลขที่เล็งไว้" ยัง restore ได้ (undefined = ว่างทุกช่อง) */
@@ -288,7 +335,6 @@ export const BATCH_FORM_DEFAULTS: BatchReturnState = {
   letter1: RANKING_PANEL_DEFAULTS.letter1,
   letter2: RANKING_PANEL_DEFAULTS.letter2,
   excludeAuction: true,
-  excludePopular: false,
   rowLimit: 10,
   favoriteDigits: ['', '', '', ''],
   targetTails: createEmptyTargetTails(),
@@ -347,7 +393,6 @@ export function RankingPanel({
   const [letter1, setLetter1] = useState(fieldDefaults.letter1);
   const [letter2, setLetter2] = useState(fieldDefaults.letter2);
   const [excludeAuction, setExcludeAuction] = useState(fieldDefaults.excludeAuction);
-  const [excludePopular, setExcludePopular] = useState(fieldDefaults.excludePopular);
   const [rowLimit, setRowLimit] = useState<RowLimit>(fieldDefaults.rowLimit);
   const [activeTail, setActiveTail] = useState<TailLength>(2);
   const [expandedTails, setExpandedTails] = useState<Set<string>>(() => new Set(initialExpanded));
@@ -396,16 +441,15 @@ export function RankingPanel({
     const letters: [string, string] = [letter1, letter2];
     const favoriteDigits: (string | null)[] = favoriteInputs.map((v) => (v === '' ? null : v));
     return {
-      2: generateTopCandidates(front, letters, 2, excludeAuction, excludePopular, rowLimit, favoriteDigits, strategy),
-      3: generateTopCandidates(front, letters, 3, excludeAuction, excludePopular, rowLimit, favoriteDigits, strategy),
-      4: generateTopCandidates(front, letters, 4, excludeAuction, excludePopular, rowLimit, favoriteDigits, strategy),
+      2: generateTopCandidates(front, letters, 2, excludeAuction, EXCLUDE_POPULAR, rowLimit, favoriteDigits, strategy),
+      3: generateTopCandidates(front, letters, 3, excludeAuction, EXCLUDE_POPULAR, rowLimit, favoriteDigits, strategy),
+      4: generateTopCandidates(front, letters, 4, excludeAuction, EXCLUDE_POPULAR, rowLimit, favoriteDigits, strategy),
     };
   }, [
     frontDigit,
     letter1,
     letter2,
     excludeAuction,
-    excludePopular,
     rowLimit,
     isValid,
     favoriteInputs,
@@ -440,7 +484,6 @@ export function RankingPanel({
         letter1,
         letter2,
         excludeAuction,
-        excludePopular,
         rowLimit,
         favoriteDigits: favoriteInputs,
         targetTails: targetInputs,
@@ -450,7 +493,6 @@ export function RankingPanel({
       letter1,
       letter2,
       excludeAuction,
-      excludePopular,
       rowLimit,
       favoriteInputs,
       targetInputs,
@@ -475,6 +517,7 @@ export function RankingPanel({
     <div className="ranking-panel">
       <div className="ranking-wide ranking-wide-probe" ref={probeRef} aria-hidden="true" />
       <div className="form-card">
+        <div className="batch-group-label">หมวดเลขทะเบียนที่ต้องการค้นเลข</div>
         <div className="form-row">
           <div className="field">
             <label htmlFor="rankFrontDigit">เลขหน้า</label>
@@ -521,25 +564,14 @@ export function RankingPanel({
             ไม่รวมเลขประมูล — เลขกลุ่มนี้ปกติต้องประมูลแยก ไม่ได้อยู่ในระบบจองปกติ
           </label>
         </div>
-        <div className="toggle-row">
-          <input
-            type="checkbox"
-            id="excludePopular"
-            checked={excludePopular}
-            onChange={(e) => setExcludePopular(e.target.checked)}
-          />
-          <label htmlFor="excludePopular">
-            ไม่รวมเลขสวย — เลขกลุ่มนี้ยังจองได้ปกติ ไม่ต้องประมูล (ค่าเริ่มต้นไม่กรองออก)
-          </label>
-        </div>
         <div className={`favorite-toggle-row${targetsDisabled ? ' is-locked' : ''}`}>
           <div className="favorite-toggle-label">
-            เลขที่เล็งไว้ (กรอกเรียงจากชอบมากไปน้อย) — ไม่บังคับกรอก
+            ชุดเลขที่เล็งไว้ (ระบุเลขเต็ม เช่น 999) กรอกเรียงจากชอบมากไปน้อย
           </div>
           <div className="favorite-inputs target-inputs">
             {targetInputs.map((value, i) => (
               <div className="field" key={i}>
-                <label htmlFor={`targetTail${i}`}>ช่อง {i + 1}</label>
+                <label htmlFor={`targetTail${i}`}>เลขที่ {i + 1}</label>
                 <input
                   id={`targetTail${i}`}
                   value={value}
@@ -555,12 +587,12 @@ export function RankingPanel({
           </div>
           {targetsDisabled && (
             <div className="favorite-lock-note">
-              ใช้พร้อมกับ &quot;เลขที่ชอบ&quot; ไม่ได้ — ล้างช่องเลขที่ชอบให้ว่างก่อนจึงจะกรอกได้
+              ใช้พร้อมกับ &quot;ตัวเลขเดี่ยวที่ชอบ&quot; ไม่ได้ — ล้างช่องตัวเลขเดี่ยวที่ชอบให้ว่างก่อนจึงจะกรอกได้
             </div>
           )}
           {targetStatuses.some((st) => st === 'invalid') && (
             <div className="form-error">
-              เลขท้ายต้องเป็นตัวเลข 2-4 หลัก — ช่องที่ผิดรูปแบบ (
+              เลขท้ายต้องเป็นตัวเลข 2-4 หลัก — เลขที่ผิดรูปแบบ (เลขที่{' '}
               {targetStatuses
                 .map((st, i) => (st === 'invalid' ? i + 1 : null))
                 .filter((n) => n !== null)
@@ -570,7 +602,7 @@ export function RankingPanel({
           )}
           {targetStatuses.some((st) => st === 'duplicate') && (
             <div className="favorite-lock-note">
-              เลขท้ายซ้ำกับช่องก่อนหน้า (ช่อง{' '}
+              เลขท้ายซ้ำกับช่องก่อนหน้า (เลขที่{' '}
               {targetStatuses
                 .map((st, i) => (st === 'duplicate' ? i + 1 : null))
                 .filter((n) => n !== null)
@@ -581,7 +613,7 @@ export function RankingPanel({
         </div>
         <div className={`favorite-toggle-row${favoritesDisabled ? ' is-locked' : ''}`}>
           <div className="favorite-toggle-label">
-            เลขที่ชอบ (เรียงจากชอบมากไปน้อย) — ไม่บังคับกรอก
+            ตัวเลขเดี่ยวที่ชอบ (ระบุเลขโดด 0–9) เรียงจากชอบมากไปน้อย
           </div>
           <div className="favorite-inputs">
             {FAVORITE_SLOT_LABELS.map((label, i) => (
@@ -600,7 +632,7 @@ export function RankingPanel({
           </div>
           {favoritesDisabled && (
             <div className="favorite-lock-note">
-              ใช้พร้อมกับ &quot;เลขที่เล็งไว้&quot; ไม่ได้ — ล้างช่องเลขที่เล็งไว้ให้ว่างก่อนจึงจะกรอกได้
+              ใช้พร้อมกับ &quot;ชุดเลขที่เล็งไว้&quot; ไม่ได้ — ล้างช่องชุดเลขที่เล็งไว้ให้ว่างก่อนจึงจะกรอกได้
             </div>
           )}
         </div>
@@ -632,7 +664,7 @@ export function RankingPanel({
           // ตัวแสดงผลชุดเดียวกับโหมดปกติ (RankResultRows) — ต่างกันเฉพาะหัวข้อแทนแท็บ และ "ช่อง N" ใต้ป้ายอันดับ
           <div className={`target-results${resultsLayout === 'table' ? ' ranking-wide' : ''}`}>
             <div className="target-results-heading">
-              จัดอันดับเลขที่เล็งไว้ {targetRows.length} ตัว — ดีที่สุดไปแย่ที่สุด
+              จัดอันดับชุดเลขที่เล็งไว้ {targetRows.length} ชุด — ดีที่สุดไปแย่ที่สุด
             </div>
             <p className="ranking-plate-note">ภาพป้ายเป็นภาพจำลอง ไม่ใช่ป้ายจริง</p>
             <RankResultRows rows={targetRows} {...rowsProps} />
@@ -705,7 +737,8 @@ export function candidateRowData(c: RankingCandidate, index: number, detailId: s
     auction: c.auction,
     popular: c.popular,
     verdict: c.verdict,
-    badges: c.badges,
+    // badge แรก = ผลรวมทั้งป้าย (Mode 1) ให้เห็นเหตุผลของ verdict บนแถว — แสดงผลเท่านั้น
+    badges: [mode1Badge(c.mode1), ...c.badges],
     finalScore: c.finalScore,
     matchedFavoriteDigits: c.matchedFavoriteDigits,
   };
@@ -722,12 +755,18 @@ export function targetRowData(
   detailId: string,
   strategy: RankingStrategy = DEFAULT_RANKING_STRATEGY,
 ): RankRowData {
-  const { verdict, badges } = combineVerdictAndBadges(result.mode1, result.mode2, result.mode3, strategy);
+  const { verdict, badges } = combineVerdictAndBadges(
+    result.mode1,
+    result.mode2,
+    result.mode3,
+    strategy,
+    result.input.frontDigit !== null,
+  );
   return {
     key: `target-${result.slotIndex}`,
     detailId,
     rank: result.rank,
-    label: `ช่อง ${result.slotIndex + 1}`,
+    label: `เลขที่ ${result.slotIndex + 1}`,
     input: result.input,
     mode1: result.mode1,
     mode2: result.mode2,
@@ -735,7 +774,7 @@ export function targetRowData(
     auction: detectAuctionNumber(result.input.tailDigits),
     popular: detectPopularNumber(result.input.tailDigits),
     verdict,
-    badges,
+    badges: [mode1Badge(result.mode1), ...badges],
     finalScore: result.finalScore,
     matchedFavoriteDigits: [],
   };
@@ -786,6 +825,7 @@ function RankResultRows({
             plateWidth={compactWidthPx}
             verdict={r.verdict}
             score={r.finalScore}
+            unscored={r.mode1.tier === 'bad'}
             expanded={expandedKeys.has(r.key)}
             detailId={r.detailId}
             onToggle={() => onToggle(r.key)}
@@ -819,8 +859,8 @@ function RankResultRows({
           <tr>
             <th>อันดับ</th>
             <th>เลขทะเบียนเต็ม</th>
-            <th>Verdict</th>
-            <th className="ranking-badges-col">Badge (คู่เลขที่ปรากฏ / ผลรวมตัวเลข / เลขโปรด)</th>
+            <th>บทสรุป</th>
+            <th className="ranking-badges-col">Badge (ผลรวมทั้งป้าย / คู่เลขที่ปรากฏ / ผลรวมเลขหน้า+เลขท้าย / เลขโปรด)</th>
             <th>คะแนนรวม</th>
             <th>ป้ายพิเศษ</th>
             <th className="ranking-actions-col" aria-label="การดำเนินการ"></th>
@@ -855,7 +895,7 @@ function RankResultRows({
                     <CandidateBadges c={r} />
                   </td>
                   <td className="score-cell">
-                    <ScoreFigure score={r.finalScore} rank={r.rank} />
+                    <ScoreFigure score={r.finalScore} rank={r.rank} unscored={r.mode1.tier === 'bad'} />
                   </td>
                   <td>
                     {r.auction.isAuction || r.popular.isPopular ? (

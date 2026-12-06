@@ -7,8 +7,10 @@ import type { Ayatana6Result } from '../engine/ayatana6';
 import type { Mode1Result, Mode2Result, Mode3Result, PlateInput, RankingStrategy } from '../engine';
 import { FEATURE_FLAGS } from '../config/featureFlags';
 import type { ReactNode } from 'react';
-import { findTier4Pairs } from '../engine/combine';
+import { findTier4Pairs, MODE1_TIER_LABEL } from '../engine/combine';
 import { useRankingStrategy } from './RankingStrategyContext';
+import { cautionPairCount, PAIR_RATING_BY_TIER, pairBreakdown, pairRatingClass, pairRatingText, patternTags } from './pairRating';
+import type { PairRating } from './pairRating';
 
 type DetailModeInput = Pick<PlateInput, 'frontDigit' | 'thaiLetters' | 'tailDigits'>;
 
@@ -26,28 +28,21 @@ export function resolveAyatana6Preview(
   return ayatana6ModeEnabled ? analyzeAyatana6(input) : null;
 }
 
-const MODE1_TIER_LABEL: Record<Mode1Result['tier'], string> = {
-  excellent: 'ดีมาก',
-  good: 'ดี',
-  bad: 'ไม่ดี',
-};
-
-const TIER_LABEL: Record<string, string> = {
-  tier1: 'Tier 1',
-  tier2: 'Tier 2',
-  tier2_5: 'Tier 2.5',
-  tier3: 'Tier 3',
-  tier4: 'Tier 4',
-};
 
 /**
- * บรรทัด "คู่หลัก = Tier" ของกล่อง Pattern — แสดง Tier ของคู่หลัก (คู่ท้ายสุด) เอง ไม่ใช่ Tier รวมของทั้งเลขท้าย
- * (Tier รวมแสดงอยู่ที่ป้าย tag ข้างล่างแล้ว) เช่น "4516": คู่หลัก 16 = Tier 2.5 ขณะที่ Tier รวม = Tier 1
+ * บรรทัด "คู่หลัก = ระดับ" ของกล่อง Pattern — แสดงระดับของคู่หลัก (คู่ท้ายสุด) เอง ไม่ใช่ระดับรวมของทั้งเลขท้าย
+ * (ระดับรวมแสดงอยู่ที่ป้าย tag ข้างล่างแล้ว) เช่น "4516": คู่หลัก 16 = FAVORABLE (Tier 2.5) ขณะที่ระดับรวม = EXCELLENT (Tier 1)
+ * ป้ายระดับมาจาก pairRating.ts จุดเดียว — ทั้งโหมดทั่วไปและโหมดคัดเข้มใช้ชุดเดียวกัน
  */
 export function dominantPairLine(mode2: Pick<Mode2Result, 'pairDetails' | 'dominantPair'>): string {
   const detail = mode2.pairDetails[mode2.pairDetails.length - 1];
   if (!detail) return '';
-  return `${detail.pair} = ${TIER_LABEL[detail.tier]}${detail.tier === 'tier4' ? ' (ไม่ดี)' : ''}`;
+  return `${detail.pair} = ${pairRatingText(detail.tier)}`;
+}
+
+/** ป้าย tag ผลของกล่อง Pattern (ระดับรวมของทั้งเลขท้าย) — ป้ายและสีจาก pairRating.ts · ทั้งสองโหมดใช้ชุดเดียวกัน */
+export function patternTag(tier: Mode2Result['tier']): { text: string; rating: PairRating; className: string } {
+  return { text: pairRatingText(tier), rating: PAIR_RATING_BY_TIER[tier], className: `tag ${pairRatingClass(tier)}` };
 }
 
 /** คำนำเมื่อมีคู่ Tier 4 — 'market-first' ไม่ใช้คำว่า เสีย/ห้าม/อัปมงคล; 'strict' ใช้ถ้อยคำเดิม */
@@ -55,7 +50,8 @@ export function tier4LeadText(pairs: string[], strategy: RankingStrategy): strin
   if (strategy === 'strict') {
     return 'พบคู่ไม่ดีอย่างน้อย 1 คู่ — กฎ "คู่เสียชนะ" ทำให้การวิเคราะห์คู่เลขที่ปรากฏ ตัดสินเป็นไม่ดีทันที';
   }
-  return `มีคู่เลขที่ควรพิจารณา: ${pairs.join(', ')} — ตามตาราง เมื่อมีคู่ Tier 4 ผลรวมของคู่เลขที่ปรากฏจะเป็น Tier 4`;
+  const caution = pairRatingText('tier4');
+  return `มีคู่เลขที่ควรพิจารณา: ${pairs.join(', ')} — ตามตาราง เมื่อมีคู่ระดับ ${caution} ผลรวมของคู่เลขที่ปรากฏจะเป็น ${caution}`;
 }
 
 interface ModeDetailPanelProps {
@@ -115,8 +111,13 @@ export function ModeDetailPanel({
 }: ModeDetailPanelProps) {
   const { mode1Calc, mode3Calc } = buildModeCalcLines(input, mode1, mode3);
   const strategy = useRankingStrategy();
-  const dominant = dominantPairLine(mode2);
+  // บรรทัดคู่หลัก = ข้อความเดียวกับ dominantPairLine() แต่ห่อป้ายระดับไม่ให้ตัดกลางคำ
+  const dominantDetail = mode2.pairDetails.at(-1);
+  const pTag = patternTag(mode2.tier);
   const tier4Pairs = findTier4Pairs(mode2);
+  const breakdown = pairBreakdown(mode2);
+  const cautionCount = cautionPairCount(mode2);
+  const tags = patternTags(input.tailDigits);
 
   // คำนวณจากป้ายทะเบียนอย่างเดียว (ไม่ต้องรอวันเกิดเหมือน Mode 6/7) จึงโชว์ผลจริงได้ทันทีตรงนี้
   // โดยไม่ต้องให้ผู้ใช้กดลิงก์ไปหน้าเต็มก่อนถึงจะเห็นอะไร — คำนวณเฉพาะตอนเปิด flag เท่านั้น
@@ -127,7 +128,7 @@ export function ModeDetailPanel({
       <div className={`detail-grid${leading ? ' detail-grid--with-leading' : ''}`}>
         {leading && <div className="detail-leading">{leading}</div>}
         <div className="detail-box">
-          <div className="mode-label">บทสรุปพลังเลขศาสตร์ทะเบียนรถ · Verdict หลัก</div>
+          <div className="mode-label">บทสรุปพลังเลขศาสตร์ทะเบียนรถ · บทสรุปหลัก</div>
           <div className="calc">{mode1Calc}</div>
           <div className="meaning">
             ผลรวม {mode1.total} อยู่ในกลุ่ม{MODE1_TIER_LABEL[mode1.tier]}
@@ -152,17 +153,36 @@ export function ModeDetailPanel({
             คู่ที่พบ: {mode2.pairsFound.join(', ')}
             {mode2.pairsFound.length > 1 && ' (ตัวหลังสำคัญกว่า)'}
           </div>
-          <div className="meaning">{dominant}</div>
-          <span
-            className="tag"
-            style={
-              mode2.tier === 'tier4'
-                ? { background: 'var(--bad-bg)', color: 'var(--bad)' }
-                : { background: 'var(--good-bg)', color: 'var(--good-strong)' }
-            }
-          >
-            {TIER_LABEL[mode2.tier]}
-          </span>
+          {/* Pair Breakdown: ทุกคู่ตามตำแหน่ง (แสดงผลเท่านั้น) — ป้ายที่ติด CAUTION ยังเห็นคู่ดีที่อยู่ร่วมป้ายครบ */}
+          <ul className="pair-breakdown" aria-label="ระดับของคู่เลขแต่ละตำแหน่ง">
+            {breakdown.map((b, i) => (
+              <li key={i} className={pairRatingClass(b.tier)}>
+                <span className="pair-rating-label">
+                  {b.pair}: {b.label}
+                </span>
+                {b.note && <span className="pair-rating__note"> · {b.note}</span>}
+              </li>
+            ))}
+          </ul>
+          {cautionCount > 0 && <p className="pair-caution-count">พบคู่ควรระวัง {cautionCount} ตำแหน่ง</p>}
+          <div className="meaning">
+            {dominantDetail && (
+              <>
+                {dominantDetail.pair} = <span className="pair-rating-label">{pairRatingText(dominantDetail.tier)}</span>
+              </>
+            )}
+          </div>
+          <span className={pTag.className}>{pTag.text}</span>
+          {tags.length > 0 && (
+            <div className="pattern-tags">
+              <span className="pattern-tags__label">รูปแบบเลข (แสดงเพื่อทราบ ไม่มีผลต่อคะแนน):</span>
+              {tags.map((t) => (
+                <span key={t} className="pattern-tag">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
           <div className="explanation">
             {tier4Pairs.length > 0 && (
               <p className="explanation-lead">{tier4LeadText(tier4Pairs, strategy)}</p>

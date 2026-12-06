@@ -3,8 +3,7 @@ import {
   MODE1_GOOD,
   MODE1_BAD,
   MODE1_TIER_EXPLANATION,
-  isMode1BadByZeroRule,
-  lookupTier,
+  lookupTierExplicit,
 } from '../data/lookupTables';
 import { lookupLetterNumber } from './letterConversion';
 import { sumDigitsOfString } from './digitSum';
@@ -22,9 +21,11 @@ import type { Mode1Result, Mode1Tier, PlateInput } from './types';
  * ในช่วง 1-65 หรือเกิน 65 — เดิมโค้ดเช็ค explicit list เฉพาะตอน total<=65 เท่านั้น ทำให้
  * ค่าที่เพิ่มเข้าไปใหม่ในช่วง 66-99 (เช่น 72, 73, 94 จากการ cross-reference เพิ่มเติม)
  * ไม่มีผลอะไรเลยเพราะโค้ด fallback ไปตาราง Tier ของ Mode 2 ทันทีโดยไม่เคยดู list พวกนี้ก่อน
- * — แก้ให้เช็ค explicit list ก่อนเต็มโดเมน แล้วค่อยแยก branch ตามช่วงสำหรับ zero-rule/fallback
- * ต่อ (ระหว่าง 1-65 ยังคงเช็ค zero-rule ก่อน fallback เหมือนเดิม, เกิน 65 fallback ตรงๆ
- * เหมือนเดิม — ไม่เปลี่ยนพฤติกรรมของช่องโหว่ที่ยังไม่มีข้อมูลเลย)
+ * — แก้ให้เช็ค explicit list ก่อนเต็มโดเมน แล้วค่อย fallback
+ *
+ * [fix/mode1-sum-table] ไม่มี "กฎเลข 0" ในผลรวมอีกแล้ว (กฎนั้นเป็นของคู่เลข/Mode 2 เท่านั้น) — ผลรวมที่ไม่อยู่ใน
+ * รายการ (เหลือเพียง 1 และ 70, 80, 90 ซึ่งทั้งหมดเกิดจากป้ายจริงไม่ได้ — ผลรวมจริงสูงสุด 63) ไปตาราง Tier
+ * ผ่าน lookupTierExplicit (ไม่รวมกฎเลข 0) ถ้าไม่พบก็ใช้ fail-safe เดิม = 'bad' (ดู applyTierTableFallback)
  */
 export function getMode1TierFromTotal(total: number): {
   tier: Mode1Tier;
@@ -34,27 +35,18 @@ export function getMode1TierFromTotal(total: number): {
   if (MODE1_GOOD.includes(total)) return { tier: 'good', usedFallback: false };
   if (MODE1_BAD.includes(total)) return { tier: 'bad', usedFallback: false };
 
-  if (total <= 65) {
-    if (isMode1BadByZeroRule(total)) return { tier: 'bad', usedFallback: false };
-    // Assumption: ค่า 1-65 บางตัวไม่ปรากฏใน excellent/good/bad list เลย และไม่เข้ากฎเลข 0
-    // — เป็นช่องโหว่ที่ brief ไม่ได้ระบุวิธีจัดการตรงๆ เนื่องจาก bad_rule ของ Mode1 ระบุไว้ว่า
-    // bad list "ตรงกับตาราง Tier 10-99 เดิมด้วย" (แปลว่าตาราง 3.3 กับ 3.2 ตั้งใจให้สอดคล้องกัน)
-    // จึงเลือก fallback ไปใช้ตาราง tier 10-99 (ข้อ 3.2) แบบเดียวกับ range_66_99_fallback
-    // สำหรับช่องโหว่ในช่วง 1-65 ด้วย แทนที่จะเดาเป็น bad เหมารวม
-    return applyTierTableFallback(total);
-  }
-
-  // range_66_99_fallback: fallback ไปใช้ตาราง tier 10-99 (ข้อ 3.2) สำหรับค่าที่ยังไม่มี
-  // ข้อมูลตรงในลิสต์ explicit เลย
+  // ไม่อยู่ในรายการ (1-65 ไม่มีช่องโหว่ที่เกิดจากป้ายจริงเหลือแล้ว; 66-99 ไม่มี consensus data): fallback ไปตาราง Tier
+  // ของ Mode 2 แบบไม่รวมกฎเลข 0 (ข้อ 3.3 range_66_99_fallback ใน brief)
   return applyTierTableFallback(total);
 }
 
 function applyTierTableFallback(total: number): { tier: Mode1Tier; usedFallback: boolean } {
   // tier1/tier2/tier2_5 -> good, tier3 -> "medium" (map เป็น 'good' เพราะ Mode1Tier
   // มีแค่ excellent/good/bad และ "medium" ไม่ใช่ bad จึงยังนับเป็น verdict ใช้ได้), tier4 -> bad
-  const fallback = lookupTier(String(total));
+  const fallback = lookupTierExplicit(String(total));
   if (!fallback) {
-    // ไม่พบใน tier table เลย (เช่น total > 99 ซึ่งเกินขอบเขตตาราง) — fail-safe เป็น bad
+    // ไม่พบใน tier table เลย (เช่น total > 99, หรือ 1/70/80/90 ที่เดิมได้ tier4 จากกฎเลข 0 ของคู่เลขซึ่งไม่ใช้กับผลรวม
+    // แล้ว) — ไม่มีข้อมูล จึงใช้ fail-safe เดิมของโค้ดนี้ = bad (ไม่เดากลุ่มใหม่เอง) · ผลรวมเหล่านี้เกิดจากป้ายจริงไม่ได้
     return { tier: 'bad', usedFallback: true };
   }
   if (fallback.tier === 'tier1' || fallback.tier === 'tier2' || fallback.tier === 'tier2_5') {

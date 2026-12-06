@@ -6,6 +6,7 @@ import type { PlateInput } from '../engine';
 import { PlateWithTags } from './PlateWithTags';
 import { pairWarningText, resolvePlateVerdict } from '../engine/combine';
 import { useRankingStrategy } from './RankingStrategyContext';
+import { UNSCORED_TEXT } from './RankEmphasis';
 
 type DetailModeInput = Pick<PlateInput, 'frontDigit' | 'thaiLetters' | 'tailDigits'>;
 
@@ -50,7 +51,7 @@ export function ComparisonResultCard({
           </span>
         </div>
         <div className="compare-score-line">
-          คะแนนรวม: {result.finalScore}
+          คะแนนรวม: {result.mode1.tier === 'bad' ? UNSCORED_TEXT : result.finalScore}
           {pairWarning && ` · ${pairWarning}`}
         </div>
         {headerExtra}
