@@ -378,10 +378,10 @@ h2 {
   gap: 6px;
 }
 .field label {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-size: 0.71875rem;
   color: var(--ink-soft);
   font-family: 'IBM Plex Mono', monospace;
-  letter-spacing: 0.04em;
 }
 .field input {
   font-family: 'IBM Plex Mono', monospace;
@@ -540,10 +540,10 @@ h2 {
 }
 
 .verdict {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
   padding: 7px 14px;
   border-radius: 999px;
   white-space: nowrap;
@@ -598,6 +598,7 @@ h2 {
 }
 
 .auction-tag {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -608,13 +609,13 @@ h2 {
   padding: 4px 10px;
   border-radius: 999px;
   margin-left: 8px;
-  letter-spacing: 0.02em;
 }
 [data-theme='dark'] .auction-tag {
   background: #39230f; /* theme เฟส 1: --bronze (เดิม #1c2635 โทนน้ำเงิน) */
 }
 
 .popular-tag {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -625,7 +626,6 @@ h2 {
   padding: 4px 10px;
   border-radius: 999px;
   margin-left: 8px;
-  letter-spacing: 0.02em;
 }
 
 details {
@@ -665,11 +665,10 @@ details[open] summary::before {
   padding: 12px 14px;
 }
 .detail-box .mode-label {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.6875rem;
   color: var(--ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-bottom: 6px;
 }
 .detail-box .calc {
@@ -796,6 +795,7 @@ details[open] summary::before {
   color: var(--ink);
 }
 .dominant-badge {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   display: inline-block;
   font-size: 0.6875rem;
   font-weight: 600;
@@ -804,7 +804,6 @@ details[open] summary::before {
   border-radius: 999px;
   padding: 1px 7px;
   margin-left: 6px;
-  letter-spacing: 0.02em;
   vertical-align: middle;
 }
 [data-theme='dark'] .dominant-badge {
@@ -843,6 +842,7 @@ details[open] summary::before {
   margin-bottom: 28px;
 }
 .nav-brand {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   background: none;
   border: none;
   cursor: pointer;
@@ -850,7 +850,6 @@ details[open] summary::before {
   font-family: 'IBM Plex Mono', monospace;
   font-weight: 700;
   font-size: 0.875rem;
-  letter-spacing: 0.02em;
   color: var(--ink);
 }
 .nav-brand:hover {
@@ -926,11 +925,10 @@ table.ranking-table {
   font-size: 0.8125rem;
 }
 .ranking-table th {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   text-align: left;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.6875rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--ink-soft);
   padding: 12px 8px;
   border-bottom: 1px solid var(--line);
@@ -1779,6 +1777,7 @@ table.ranking-table {
   padding: 22px 24px;
 }
 .five-element-plate {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -1786,7 +1785,6 @@ table.ranking-table {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
   margin-bottom: 18px;
 }
 .five-element-tail-note {
@@ -1817,11 +1815,10 @@ table.ranking-table {
   margin-bottom: 20px;
 }
 .five-element-section-title {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--mid);
   margin-bottom: 10px;
 }
@@ -1926,10 +1923,10 @@ table.ranking-table {
   padding: 22px 24px;
 }
 .ayatana6-plate {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
   margin-bottom: 18px;
 }
 
@@ -1956,11 +1953,10 @@ table.ranking-table {
   margin-bottom: 20px;
 }
 .ayatana6-section-title {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--navy);
   margin-bottom: 10px;
 }
@@ -2036,6 +2032,9 @@ table.ranking-table {
 }
 .birthday-compat-eyebrow {
   color: var(--navy);
+  /* ข้อความไทย ("Taksa · ทักษา"): ยกเลิก letter-spacing/uppercase ที่ได้จาก .eyebrow (eyebrow ละตินล้วนอื่นคงเดิม) */
+  letter-spacing: normal;
+  text-transform: none;
 }
 .birthday-compat-disclaimer {
   margin: 14px 0 26px;
@@ -2099,11 +2098,10 @@ table.ranking-table {
   margin-bottom: 16px;
 }
 .birthday-compat-section-title {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--navy);
   margin-bottom: 12px;
 }
@@ -2184,11 +2182,10 @@ table.ranking-table {
   margin-bottom: 0;
 }
 .compare-slot-label {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--navy);
   margin-bottom: 12px;
 }
@@ -2259,11 +2256,10 @@ table.ranking-table {
   margin-bottom: 0;
 }
 .compare-supplementary-title {
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--ink-soft);
   margin-bottom: 4px;
 }
