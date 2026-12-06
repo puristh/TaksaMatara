@@ -254,17 +254,17 @@ export default function App() {
           <div className="eyebrow">Output Table</div>
           <h1>ผลการวิเคราะห์เลขทะเบียน</h1>
           <div className="sub">
-            Verdict หลักมาจากบทสรุปพลังเลขศาสตร์ทะเบียนรถ (ผลรวมอักษร+ตัวเลข) พร้อม Badge เสริมจาก
+            บทสรุปหลักมาจากบทสรุปพลังเลขศาสตร์ทะเบียนรถ (ผลรวมอักษร+ตัวเลข) พร้อม Badge เสริมจาก
             วิเคราะห์คู่เลขที่ปรากฏ (Pattern คู่เลขท้าย) และสรุปพลังผลรวมเฉพาะชุดตัวเลข (ผลรวมตัวเลข
             reduce) — กด &quot;ดูรายละเอียดการคำนวณ&quot; ในแต่ละใบเพื่อดูผลแยกตามโหมด
           </div>
 
           <div className="legend">
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--good-strong)' }} /> Verdict: ใช้ได้
+              <span className="dot" style={{ background: 'var(--good-strong)' }} /> บทสรุป: ใช้ได้
             </div>
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--bad)' }} /> Verdict: ไม่ควรใช้
+              <span className="dot" style={{ background: 'var(--bad)' }} /> บทสรุป: ไม่ควรใช้
             </div>
             <div className="legend-item">
               <span className="dot" style={{ background: 'var(--good)' }} /> Badge เสริมด้านดี
@@ -315,9 +315,9 @@ export default function App() {
 
           <div className="section-note">
             <strong>หมายเหตุ:</strong> ผลลัพธ์ทั้งหมดอ้างอิงจากความเชื่อเลขศาสตร์ไทยที่รวบรวมจากหลายแหล่ง
-            ไม่ใช่ข้อเท็จจริงทางวิทยาศาสตร์หรือมาตรฐานสากล ใช้เป็นข้อมูลประกอบการตัดสินใจเท่านั้น · Verdict
+            ไม่ใช่ข้อเท็จจริงทางวิทยาศาสตร์หรือมาตรฐานสากล ใช้เป็นข้อมูลประกอบการตัดสินใจเท่านั้น · บทสรุป
             (สีพื้นหลังปุ่ม) มาจากบทสรุปพลังเลขศาสตร์ทะเบียนรถเท่านั้น · Badge แถวล่างมาจากคู่เลขที่ปรากฏ
-            และผลรวมตัวเลข โดยไม่เปลี่ยน Verdict
+            และผลรวมตัวเลข โดยไม่เปลี่ยนบทสรุป
           </div>
         </>
       ) : view === 'batch' ? (

@@ -128,7 +128,7 @@ export function ModeDetailPanel({
       <div className={`detail-grid${leading ? ' detail-grid--with-leading' : ''}`}>
         {leading && <div className="detail-leading">{leading}</div>}
         <div className="detail-box">
-          <div className="mode-label">บทสรุปพลังเลขศาสตร์ทะเบียนรถ · Verdict หลัก</div>
+          <div className="mode-label">บทสรุปพลังเลขศาสตร์ทะเบียนรถ · บทสรุปหลัก</div>
           <div className="calc">{mode1Calc}</div>
           <div className="meaning">
             ผลรวม {mode1.total} อยู่ในกลุ่ม{MODE1_TIER_LABEL[mode1.tier]}

@@ -182,7 +182,7 @@ export function BirthdayCompatPage({ initialInput, onBack, backLabel }: Birthday
 
       <div className="birthday-compat-disclaimer">
         ระบบทักษา/พลังเงาเป็นศาสตร์สายเดียวกับเลขศาสตร์ไทย (Mode 1-3) และอายตนะ6 แต่ยังคงเป็นมุมมอง
-        แยกต่างหาก อาจให้ผลไม่ตรงกับ Verdict หลัก ธาตุจีน หรืออายตนะ6 เพราะเป็นคนละหลักเกณฑ์การตีความ
+        แยกต่างหาก อาจให้ผลไม่ตรงกับบทสรุปหลัก ธาตุจีน หรืออายตนะ6 เพราะเป็นคนละหลักเกณฑ์การตีความ
       </div>
 
       <div className="form-card">

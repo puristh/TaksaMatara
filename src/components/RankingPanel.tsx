@@ -859,7 +859,7 @@ function RankResultRows({
           <tr>
             <th>อันดับ</th>
             <th>เลขทะเบียนเต็ม</th>
-            <th>Verdict</th>
+            <th>บทสรุป</th>
             <th className="ranking-badges-col">Badge (ผลรวมทั้งป้าย / คู่เลขที่ปรากฏ / ผลรวมเลขหน้า+เลขท้าย / เลขโปรด)</th>
             <th>คะแนนรวม</th>
             <th>ป้ายพิเศษ</th>
