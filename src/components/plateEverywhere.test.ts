@@ -93,6 +93,6 @@ describe('ภาพป้ายทุกที่ที่เป็นการ�
     // การ์ดนี้อยู่ในส่วนผลลัพธ์ (หลังตรวจว่ากรอกครบ) ก่อนการ์ด Mode 6/7
     const results = birthdaySource.slice(birthdaySource.indexOf('{!canCompute ? ('));
     expect(results.indexOf('<BirthdayPlateCard')).toBeGreaterThan(0);
-    expect(results.indexOf('<BirthdayPlateCard')).toBeLessThan(results.indexOf('Mode 6 · ทักษาปกรณ์'));
+    expect(results.indexOf('<BirthdayPlateCard')).toBeLessThan(results.indexOf('>ทักษาปกรณ์/กาลกิณี</div>')); // เดิม 'Mode 6 · ทักษาปกรณ์' (copy/birthday-compat-polish)
   });
 });

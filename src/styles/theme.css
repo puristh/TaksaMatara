@@ -2098,10 +2098,11 @@ table.ranking-table {
   margin-bottom: 16px;
 }
 .birthday-compat-section-title {
-  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2) */
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.6875rem;
-  font-weight: 600;
+  /* ข้อความไทย: ไม่ใช้ letter-spacing/uppercase (ทำให้สระ/วรรณยุกต์แตก — theme ข้อ 2)
+     ขนาด/น้ำหนัก/สี เดียวกับ "ผลรวมค่าพลัง:" (.birthday-compat-total-power) — เดิม 0.6875rem / 600 / IBM Plex Mono
+     (copy/birthday-compat-polish) */
+  font-size: 0.9375rem;
+  font-weight: 700;
   color: var(--navy);
   margin-bottom: 12px;
 }

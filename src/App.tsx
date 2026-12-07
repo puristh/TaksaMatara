@@ -96,6 +96,9 @@ export default function App() {
   const [fiveElementInput, setFiveElementInput] = useState<DetailModeInput | null>(null);
   const [ayatana6Input, setAyatana6Input] = useState<DetailModeInput | null>(null);
   const [birthdayCompatInput, setBirthdayCompatInput] = useState<DetailModeInput | null>(null);
+  // ทะเบียนที่ส่งกลับมาจากลิงก์ "← ไปหน้าวิเคราะห์เลขทะเบียน…" ของหน้าเช็ควันเกิด — prefill ช่อง #single
+  // ทางเข้า #single แบบอื่น (แท็บ/landing) ต้องเคลียร์ทิ้ง (ดู handleNavigateTab)
+  const [singlePrefill, setSinglePrefill] = useState<PlateInput | null>(null);
   // prefill เฉพาะ slot แรก (ทะเบียน A) ของหน้าเปรียบเทียบทะเบียน — ตั้งค่าเฉพาะตอนกดลิงก์
   // "เปรียบเทียบกับทะเบียนอื่น →" จากหน้าวิเคราะห์เลขเดี่ยว (ResultCard.tsx) เท่านั้น ทุกทางเข้า
   // แท็บ "เปรียบเทียบทะเบียน" แบบอื่น (nav-bar ปกติ) ต้องเคลียร์ค่านี้ทิ้งก่อนเสมอ (ดู
@@ -156,6 +159,22 @@ export default function App() {
 
   // ปุ่ม "กลับ" ของหน้าธาตุจีน/อายตนะ6/เช็ควันเกิด — ปลายทางขึ้นกับ returnContext ที่บันทึกไว้
   // ตอนเข้ามาหน้านั้น ถ้ามาจาก Batch ranking ต้อง restore ฟอร์มทั้งหมดกลับไปด้วย
+  // ลิงก์กลับของหน้าเช็ควันเกิดเมื่อต้นทางเป็น #single + มีทะเบียน: ส่งทะเบียนกลับ — prefill ช่องกรอก
+  // และถ้ายังไม่มีผลวิเคราะห์ของทะเบียนนี้ในรายการ ให้เพิ่มผ่าน handleSubmit เดิม (กลไกเดียวกับกดวิเคราะห์เอง)
+  const handleBackToSingleWithPlate = (plate: DetailModeInput) => {
+    const existing = plates.find(
+      (p) =>
+        p.frontDigit === plate.frontDigit &&
+        p.thaiLetters[0] === plate.thaiLetters[0] &&
+        p.thaiLetters[1] === plate.thaiLetters[1] &&
+        p.tailDigits === plate.tailDigits,
+    );
+    const full: PlateInput = existing ?? { ...plate };
+    if (!existing) handleSubmit(full);
+    setSinglePrefill(full);
+    navigate('single');
+  };
+
   const handleBackFromDetail = useCallback(() => {
     if (returnContext.returnTo === 'batch') {
       setBatchRestoreState(returnContext.batchState);
@@ -183,6 +202,7 @@ export default function App() {
       setReturnContext(DEFAULT_RETURN_CONTEXT);
       setCompareInitialInput(null);
       setBirthdayCompatInput(null);
+      setSinglePrefill(null);
       navigate(next);
     },
     [navigate],
@@ -278,7 +298,7 @@ export default function App() {
             </div>
           </div>
 
-          <PlateForm onSubmit={handleSubmit} />
+          <PlateForm onSubmit={handleSubmit} initialInput={singlePrefill} />
 
           <div className="toggle-row">
             <input
@@ -348,8 +368,13 @@ export default function App() {
         BIRTHDAY_COMPAT_ENABLED ? (
           <BirthdayCompatPage
             initialInput={birthdayCompatInput}
-            onBack={handleBackFromDetail}
+            onBack={(plate) =>
+              plate && returnContext.returnTo === 'single'
+                ? handleBackToSingleWithPlate(plate)
+                : handleBackFromDetail()
+            }
             backLabel={BACK_LABEL[returnContext.returnTo]}
+            plateAwareBack={returnContext.returnTo === 'single'}
           />
         ) : null
       ) : view === 'compare' ? (
