@@ -248,14 +248,22 @@ describe('ใบอนุญาตฟอนต์', () => {
     expect(notice).toContain('third_party/norasi/');
     expect(Object.keys(tools)).toEqual(['../../tools/plate_fonts.py']);
   });
-  it('หน้า "ใบอนุญาตฟอนต์" ลิสต์ Noto, Oswald, Norasi พร้อมใบอนุญาตและลิงก์ต้นฉบับ และมีลิงก์ท้ายทุกหน้า', () => {
+  it('หน้า "ใบอนุญาตฟอนต์" ลิสต์ Noto, Oswald, Norasi พร้อมใบอนุญาตและลิงก์ต้นฉบับ · หน้ายังเปิดผ่าน #font-licenses ได้ แต่ลิงก์ใน footer เอาออกแล้ว (copy/remove-fontlicense-link)', () => {
     expect(FONT_LICENSES.map((f) => f.name.split(' ')[0])).toEqual(['Noto', 'Oswald', 'Norasi']);
     const page = renderToStaticMarkup(createElement(FontLicensesPage));
     for (const url of ['https://github.com/notofonts/thai', 'https://github.com/googlefonts/OswaldFont', 'https://github.com/tlwg/fonts-tlwg'])
       expect(page).toContain(`href="${url}"`);
     expect(page).toContain('SIL Open Font License 1.1');
     expect(page).toContain('GNU General Public License v2');
-    expect(appSource).toMatch(/<footer className="app-footer">[\s\S]*ใบอนุญาตฟอนต์[\s\S]*<\/footer>/);
+    // เดิม (ก่อน copy/remove-fontlicense-link): expect(appSource).toMatch(/<footer className="app-footer">[\s\S]*ใบอนุญาตฟอนต์[\s\S]*<\/footer>/)
+    // ตอนนี้: footer ไม่มีลิงก์แล้ว แต่ route/view ของหน้ายังอยู่ (เปิดผ่าน URL ตรง #font-licenses)
+    const footerSrc = appSource.slice(appSource.indexOf('<footer className="app-footer">'), appSource.indexOf('</footer>'));
+    expect(footerSrc).not.toContain('font-licenses');
+    expect(footerSrc).not.toContain('ใบอนุญาตฟอนต์');
+    expect(appSource).not.toContain('href="#font-licenses"');
+    expect(appSource).toMatch(/'font-licenses',\n\];/); // อยู่ใน VALID_VIEWS → viewFromHash('#font-licenses') ได้ view นี้
+    expect(appSource).toMatch(/view === 'font-licenses' \? \(\s*<FontLicensesPage \/>/);
+    expect(appSource).toContain('TODO: ย้ายลิงก์ใบอนุญาตฟอนต์ไปหน้า About เมื่อสร้างแล้ว');
   });
 });
 

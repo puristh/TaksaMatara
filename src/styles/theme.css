@@ -2489,7 +2489,7 @@ table.ranking-table {
 }
 
 /* ---------------------------------------------------------------------
-   ลิงก์ "ใบอนุญาตฟอนต์" ท้ายหน้า + หน้าใบอนุญาตฟอนต์
+   footer ท้ายหน้า (disclaimer; ลิงก์ "ใบอนุญาตฟอนต์" เอาออกแล้ว) + หน้าใบอนุญาตฟอนต์ (#font-licenses ยังเปิดผ่าน URL ตรงได้)
    --------------------------------------------------------------------- */
 .app-footer {
   margin: 32px 0 8px;
@@ -2506,11 +2506,6 @@ table.ranking-table {
   line-height: 1.7;
   color: var(--ink-soft);
   text-align: left;
-}
-.app-footer a {
-  color: var(--ink-soft);
-  display: inline-block;
-  padding: 10px 8px; /* พื้นที่กด ≥ 44px */
 }
 .font-licenses-intro {
   color: var(--ink-soft);
