@@ -1,3 +1,4 @@
+// [copy/labels-polish] คำตัดสินที่แสดง (pill/aria-label/การ์ด/ข้อความสรุป) เปลี่ยนจาก "ใช้ได้"/"ไม่ควรใช้" เป็น "แนะนำ"/"ไม่แนะนำ" — expectation และชื่อเทสต์ในไฟล์นี้ที่ใช้คำใหม่ เดิมเป็นคำเก่าทั้งหมด (ค่าตรรกะ verdict เดิม ไม่เปลี่ยน)
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -157,7 +158,7 @@ describe('ข้อมูลแถวโหมดเลขที่เล็ง�
     }
   });
   // [fix/ranking-row-clarity] เดิม "badge ครบ 2 ตัว" / toHaveLength(2) → 3 ตัว (เพิ่ม "ผลรวมทั้งป้าย" จาก Mode 1 เป็นตัวแรก)
-  it('เลขที่โหมดปกติคัดออก (verdict ไม่ควรใช้ / คู่เสีย) ก็มี badge ครบ 3 ตัวจาก engine ตัวเดียวกัน', () => {
+  it('เลขที่โหมดปกติคัดออก (verdict ไม่แนะนำ / คู่เสีย) ก็มี badge ครบ 3 ตัวจาก engine ตัวเดียวกัน', () => {
     const ranked = rankTargetTails(FRONT, LETTERS, ['1234', '9999', '12', '15', '5555', '', '', '', '', '']);
     expect(ranked.some((r) => !r.mode1.verdict)).toBe(true);
     for (const r of ranked) {
@@ -174,19 +175,19 @@ describe('ข้อมูลแถวโหมดเลขที่เล็ง�
 
 describe('จุดสลับตาราง/แถวกะทัดรัดตามแถวที่แสดง', () => {
   const area = (vw: number) => Math.min(vw - 57, 1040); // .ranking-wide = min(1040px, 100vw - 57px)
-  it('ทุกแถว "ใช้ได้" (โหมดปกติเสมอ และโหมดเลขที่เล็งไว้ส่วนใหญ่): ตารางตั้งแต่ 961px เหมือนเดิม', () => {
+  it('ทุกแถว "แนะนำ" (โหมดปกติเสมอ และโหมดเลขที่เล็งไว้ส่วนใหญ่): ตารางตั้งแต่ 961px เหมือนเดิม', () => {
     const minRem = tableMinRemFor([{ verdict: true }, { verdict: true }]);
     expect(minRem).toBe(RANKING_TABLE_MIN_REM);
     expect(chooseRankingLayout(area(961), 16, minRem)).toBe('table');
     expect(chooseRankingLayout(area(960), 16, minRem)).toBe('compact');
   });
-  it('มีแถว "ไม่ควรใช้" (เฉพาะโหมดเลขที่เล็งไว้): pill กว้างขึ้น 25px ตารางหนักสุด 910px + กรอบ → ตารางตั้งแต่ 985px', () => {
+  it('มีแถว "ไม่แนะนำ" (เฉพาะโหมดเลขที่เล็งไว้): pill กว้างขึ้น 25px ตารางหนักสุด 910px + กรอบ → ตารางตั้งแต่ 985px', () => {
     const minRem = tableMinRemFor([{ verdict: true }, { verdict: false }]);
     expect(minRem).toBe(RANKING_TABLE_MIN_REM_WITH_BAD_VERDICT);
     expect(chooseRankingLayout(area(985), 16, minRem)).toBe('table');
     expect(chooseRankingLayout(area(984), 16, minRem)).toBe('compact');
     expect(chooseRankingLayout(area(1280), 16, minRem)).toBe('table');
-    // engine: โหมดปกติไม่มีแถว "ไม่ควรใช้" เลย จึงไม่โดนเงื่อนไขนี้
+    // engine: โหมดปกติไม่มีแถว "ไม่แนะนำ" เลย จึงไม่โดนเงื่อนไขนี้
     for (const len of [2, 3, 4] as const) {
       expect(generateTopCandidates(FRONT, LETTERS, len, false, false, 30, [null, null, null, null]).every((c) => c.verdict)).toBe(true);
     }

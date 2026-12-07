@@ -21,7 +21,7 @@ describe('App — returnContext resolution for the five-element/ayatana6/birthda
   });
 
   it('BACK_LABEL has the correct Thai text for each returnTo value', () => {
-    expect(BACK_LABEL.single).toBe('← กลับไปวิเคราะห์เลขเดี่ยว');
+    expect(BACK_LABEL.single).toBe('← กลับไปวิเคราะห์เลขทะเบียน' /* เดิม '← กลับไปวิเคราะห์เลขเดี่ยว' (copy/labels-polish) */);
     expect(BACK_LABEL.batch).toBe('← กลับไปหน้า Batch ranking');
   });
 
@@ -29,13 +29,13 @@ describe('App — returnContext resolution for the five-element/ayatana6/birthda
     const ctx: ReturnContext | undefined = undefined; // exactly what ResultCard.tsx passes
     const resolved = ctx ?? DEFAULT_RETURN_CONTEXT;
     expect(resolved).toEqual({ returnTo: 'single' });
-    expect(BACK_LABEL[resolved.returnTo]).toBe('← กลับไปวิเคราะห์เลขเดี่ยว');
+    expect(BACK_LABEL[resolved.returnTo]).toBe('← กลับไปวิเคราะห์เลขทะเบียน' /* เดิม '← กลับไปวิเคราะห์เลขเดี่ยว' (copy/labels-polish) */);
   });
 
   it('entering five-element/ayatana6/birthday-compat directly (no link at all, e.g. typing the hash by hand) must fall back to "single" without throwing — same defaulting mechanism as the ResultCard.tsx case above, since App.tsx\'s returnContext state initializes to DEFAULT_RETURN_CONTEXT and no navigation ever ran', () => {
     const resolved = DEFAULT_RETURN_CONTEXT;
     expect(() => BACK_LABEL[resolved.returnTo]).not.toThrow();
-    expect(BACK_LABEL[resolved.returnTo]).toBe('← กลับไปวิเคราะห์เลขเดี่ยว');
+    expect(BACK_LABEL[resolved.returnTo]).toBe('← กลับไปวิเคราะห์เลขทะเบียน' /* เดิม '← กลับไปวิเคราะห์เลขเดี่ยว' (copy/labels-polish) */);
   });
 
   it('full simulated flow: RankingPanel row (front=8, letters=[ข,ง], excludeAuction=false, rowLimit=20, favoriteDigits=[9,8,5,4]) → click "ดูมุมมองธาตุจีน 5 ธาตุ" → App.tsx stores returnContext → click "back" → view becomes batch AND every form field is restored exactly', () => {

@@ -21,9 +21,9 @@ export function RankBadge({ rank }: { rank: number }) {
   );
 }
 
-/** Verdict แบบ pill พื้นทึบ: ใช้ได้ = เขียว, ไม่ควรใช้ = แดง (ตัวอักษรเข้มทั้งคู่) */
+/** Verdict แบบ pill พื้นทึบ: แนะนำ (เดิม ใช้ได้) = เขียว, ไม่แนะนำ (เดิม ไม่ควรใช้) = แดง (ตัวอักษรเข้มทั้งคู่) */
 export function VerdictPill({ verdict, extra }: { verdict: boolean; extra?: ReactNode }) {
-  const text = verdict ? 'ใช้ได้' : 'ไม่ควรใช้';
+  const text = verdict ? 'แนะนำ' : 'ไม่แนะนำ';
   return (
     <span className="verdict-pill-wrap">
       <span

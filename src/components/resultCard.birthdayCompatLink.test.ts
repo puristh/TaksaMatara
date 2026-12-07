@@ -24,7 +24,7 @@ describe('ResultCard.tsx "เช็คกับวันเกิด →" -> App
 
     expect(input).toEqual({ frontDigit: 8, thaiLetters: ['ข', 'ค'], tailDigits: '2683' });
     expect(ctx).toEqual({ returnTo: 'single' });
-    expect(BACK_LABEL[ctx.returnTo]).toBe('← กลับไปวิเคราะห์เลขเดี่ยว');
+    expect(BACK_LABEL[ctx.returnTo]).toBe('← กลับไปวิเคราะห์เลขทะเบียน' /* เดิม '← กลับไปวิเคราะห์เลขเดี่ยว' (copy/labels-polish) */);
 
     expect(resolvePlateFieldDefaults(input)).toEqual({
       frontDigit: '8',

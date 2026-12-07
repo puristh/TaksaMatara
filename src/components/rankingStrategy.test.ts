@@ -1,3 +1,4 @@
+// [copy/labels-polish] คำตัดสินที่แสดง (pill/aria-label/การ์ด/ข้อความสรุป) เปลี่ยนจาก "ใช้ได้"/"ไม่ควรใช้" เป็น "แนะนำ"/"ไม่แนะนำ" — expectation และชื่อเทสต์ในไฟล์นี้ที่ใช้คำใหม่ เดิมเป็นคำเก่าทั้งหมด (ค่าตรรกะ verdict เดิม ไม่เปลี่ยน)
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -337,7 +338,7 @@ describe('ส่วน 2: เปิด/ปิดโหมดคัดเข้�
 });
 
 // ---------------------------------------------------------------------------------------------------------
-describe('โหมดคัดเข้ม: ป้ายที่มีคู่ Tier 4 แสดง verdict "ไม่ควรใช้" · โหมดทั่วไปไม่เปลี่ยน', () => {
+describe('โหมดคัดเข้ม: ป้ายที่มีคู่ Tier 4 แสดง verdict "ไม่แนะนำ" · โหมดทั่วไปไม่เปลี่ยน', () => {
   const base: BatchReturnState = {
     frontDigit: '1', letter1: 'ก', letter2: 'ข', excludeAuction: false,
     rowLimit: 30, favoriteDigits: ['', '', '', ''],
@@ -362,7 +363,7 @@ describe('โหมดคัดเข้ม: ป้ายที่มีคู�
       createElement(ComparisonResultCard, { result: comparePlates([plate(tail)], s)[0], label: 'ทะเบียน A', isWinner: true }),
     );
 
-  it('engine: 1 กข 1245 (ตลาด 16 ดี, มีคู่ 12) = ไม่ควรใช้ ในโหมดคัดเข้ม · ใช้ได้ ในโหมดทั่วไป · 45 = ใช้ได้ ทั้งสองโหมด', () => {
+  it('engine: 1 กข 1245 (ตลาด 16 ดี, มีคู่ 12) = ไม่แนะนำ ในโหมดคัดเข้ม · แนะนำ ในโหมดทั่วไป · 45 = แนะนำ ทั้งสองโหมด', () => {
     const m1245 = modesOf(plate('1245'));
     const m45 = modesOf(plate('45'));
     expect(m1245.mode1.tier).toBe('good');
@@ -375,7 +376,7 @@ describe('โหมดคัดเข้ม: ป้ายที่มีคู�
     expect(analyzePlate(plate('1245')).verdict).toBe(true);
   });
 
-  it('ตลาด "ไม่ดี" คงเดิม (ไม่ควรใช้) ทั้งสองโหมด มีหรือไม่มีคู่ Tier 4 ก็ตาม (1 กข 12 = ผลรวม 7, 1 กข 4516 = ผลรวม 20)', () => {
+  it('ตลาด "ไม่ดี" คงเดิม (ไม่แนะนำ) ทั้งสองโหมด มีหรือไม่มีคู่ Tier 4 ก็ตาม (1 กข 12 = ผลรวม 7, 1 กข 4516 = ผลรวม 20)', () => {
     for (const s of ['market-first', 'strict'] as const) {
       for (const tail of ['12', '4516']) {
         const m = modesOf(plate(tail));
@@ -385,7 +386,7 @@ describe('โหมดคัดเข้ม: ป้ายที่มีคู�
     }
   });
 
-  it('Top N โหมดคัดเข้ม: verdict ของทุกแถว = ไม่มีคู่ Tier 4 · โหมดทั่วไป: ใช้ได้ทุกแถว (ตลาดไม่ดีถูกตัดออกแล้ว)', () => {
+  it('Top N โหมดคัดเข้ม: verdict ของทุกแถว = ไม่มีคู่ Tier 4 · โหมดทั่วไป: แนะนำทุกแถว (ตลาดไม่ดีถูกตัดออกแล้ว)', () => {
     const strict = generateTopCandidates(1, ['ก', 'ข'], 2, false, false, 200, undefined, 'strict');
     expect(strict.some((c) => c.hasBadPair)).toBe(true);
     for (const c of strict) expect(c.verdict).toBe(!c.hasBadPair);
@@ -400,23 +401,23 @@ describe('โหมดคัดเข้ม: ป้ายที่มีคู�
     ]);
   });
 
-  it('ทุกหน้า โหมดคัดเข้ม: 1245 = ไม่ควรใช้, 45 = ใช้ได้ (Batch เลขที่เล็งไว้ ตาราง/แถวกะทัดรัด+แถวขยาย, หน้าเลขเดี่ยว, หน้าเปรียบเทียบ)', () => {
+  it('ทุกหน้า โหมดคัดเข้ม: 1245 = ไม่แนะนำ, 45 = แนะนำ (Batch เลขที่เล็งไว้ ตาราง/แถวกะทัดรัด+แถวขยาย, หน้าเลขเดี่ยว, หน้าเปรียบเทียบ)', () => {
     // ลำดับในหน้า Batch: 45 ก่อน 1245
-    expect(pill(panel('strict', 'table'))).toEqual(['ใช้ได้', 'ไม่ควรใช้']);
-    expect(pill(panel('strict', 'compact'))).toEqual(['ใช้ได้', 'ไม่ควรใช้']);
-    expect(single('strict', '1245')).toContain('aria-label="ผลประเมิน: ไม่ควรใช้"');
-    expect(single('strict', '45')).toContain('aria-label="ผลประเมิน: ใช้ได้"');
-    expect(card('strict', '1245')).toContain('<span class="verdict v-bad">✕ ไม่ควรใช้</span>');
-    expect(card('strict', '45')).toContain('<span class="verdict v-good">✓ ใช้ได้</span>');
+    expect(pill(panel('strict', 'table'))).toEqual(['แนะนำ', 'ไม่แนะนำ']);
+    expect(pill(panel('strict', 'compact'))).toEqual(['แนะนำ', 'ไม่แนะนำ']);
+    expect(single('strict', '1245')).toContain('aria-label="ผลประเมิน: ไม่แนะนำ"');
+    expect(single('strict', '45')).toContain('aria-label="ผลประเมิน: แนะนำ"');
+    expect(card('strict', '1245')).toContain('<span class="verdict v-bad">✕ ไม่แนะนำ</span>');
+    expect(card('strict', '45')).toContain('<span class="verdict v-good">✓ แนะนำ</span>');
   });
 
-  it('ทุกหน้า โหมดทั่วไป: 1245 ไม่มีคำว่า "ไม่ควรใช้" และยังมีข้อความสีกลาง "มีคู่เลขที่ควรพิจารณา: 12"', () => {
+  it('ทุกหน้า โหมดทั่วไป: 1245 ไม่มีคำว่า "ไม่แนะนำ" และยังมีข้อความสีกลาง "มีคู่เลขที่ควรพิจารณา: 12"', () => {
     for (const html of [panel('market-first', 'table'), panel('market-first', 'compact'), single('market-first', '1245'), card('market-first', '1245')]) {
-      expect(html).not.toContain('ไม่ควรใช้');
+      expect(html).not.toContain('ไม่แนะนำ');
       // ตรวจเฉพาะถ้อยคำคู่เลข — คำอธิบายกลุ่มตลาด "ดี" จากตารางต้นฉบับมีคำว่า "ไม่มีข้อเสียเด่นชัด" อยู่แล้ว (ไม่ใช่คำเตือน)
       expect(html).not.toContain('คู่เสีย');
       expect(html).toContain('มีคู่เลขที่ควรพิจารณา: 12');
     }
-    expect(pill(panel('market-first', 'table'))).toEqual(['ใช้ได้', 'ใช้ได้']);
+    expect(pill(panel('market-first', 'table'))).toEqual(['แนะนำ', 'แนะนำ']);
   });
 });

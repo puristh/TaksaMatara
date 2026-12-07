@@ -1,3 +1,4 @@
+// [copy/labels-polish] คำตัดสินที่แสดง (pill/aria-label/การ์ด/ข้อความสรุป) เปลี่ยนจาก "ใช้ได้"/"ไม่ควรใช้" เป็น "แนะนำ"/"ไม่แนะนำ" — expectation และชื่อเทสต์ในไฟล์นี้ที่ใช้คำใหม่ เดิมเป็นคำเก่าทั้งหมด (ค่าตรรกะ verdict เดิม ไม่เปลี่ยน)
 import { describe, expect, it } from 'vitest';
 import {
   buildWinnerSummary,
@@ -198,7 +199,7 @@ describe('buildWinnerSummary', () => {
     ]);
     const summary = buildWinnerSummary(results);
     expect(summary).toContain('ทะเบียน B');
-    expect(summary).toContain('ไม่ควรใช้');
+    expect(summary).toContain('ไม่แนะนำ');
   });
 
   it('returns the all-tied message when every slot shares the same rank', () => {
