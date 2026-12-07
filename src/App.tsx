@@ -365,19 +365,11 @@ export default function App() {
         <FontLicensesPage />
       ) : null}
 
-      {/* ลิงก์เล็กท้ายทุกหน้า — ใบอนุญาตของฟอนต์ที่ฝังในภาพป้าย (OFL / GPL + font exception) */}
+      {/* ท้ายทุกหน้า: disclaimer (ลิงก์ "ใบอนุญาตฟอนต์" เดิมเอาออกแล้ว — หน้า #font-licenses ยังเปิดได้ผ่าน URL ตรง)
+          TODO: ย้ายลิงก์ใบอนุญาตฟอนต์ไปหน้า About เมื่อสร้างแล้ว */}
       <footer className="app-footer">
         {/* ข้อความปฏิเสธความรับผิดชอบ (ร่าง รอตรวจ) — คอมโพเนนต์เดียว แสดงทุกหน้า */}
         <SiteDisclaimer />
-        <a
-          href="#font-licenses"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavigateTab('font-licenses');
-          }}
-        >
-          ใบอนุญาตฟอนต์
-        </a>
       </footer>
     </div>
   );
