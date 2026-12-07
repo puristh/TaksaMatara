@@ -8,6 +8,7 @@ import { FEATURE_FLAGS } from '../config/featureFlags';
 import type { PlateInput } from '../engine';
 import { PlateWithTags } from './PlateWithTags';
 import {
+  formatPlateText,
   frontDigitToField,
   isOptionalFrontDigitField,
   parseOptionalFrontDigit,
@@ -21,9 +22,36 @@ interface BirthdayCompatPageProps {
    * context ที่มากับลิงก์ที่พาเข้ามาหน้านี้ — หน้านี้ไม่จำเป็นต้องรู้เรื่อง context นั้นเลย
    * แค่เรียก onBack เฉยๆ (ลิงก์ "เช็คกับวันเกิด →" มีทั้งใน RankingPanel -> 'batch' และใน
    * ResultCard ของหน้าวิเคราะห์เลขเดี่ยว -> 'single'; เข้าตรงๆ จากแท็บก็ fallback เป็น 'single') */
-  onBack: () => void;
+  onBack: (plate?: DetailModeInput) => void;
   /** ข้อความปุ่มกลับ เปลี่ยนตามต้นทาง — คำนวณไว้แล้วจากฝั่งผู้เรียก */
   backLabel: string;
+  /** true = ต้นทางเป็นหน้าวิเคราะห์เลขทะเบียน (#single): ลิงก์กลับแสดงเฉพาะเมื่อมีทะเบียน + ข้อความระบุทะเบียน
+   * + ส่งทะเบียนกลับไปด้วย · false/ไม่ส่ง = พฤติกรรมเดิม (เช่นกลับ Batch ranking) */
+  plateAwareBack?: boolean;
+}
+
+/** ข้อความลิงก์กลับ #single เมื่อมีทะเบียน — ใช้รูปแบบทะเบียนเดียวกับที่ระบบแสดง (formatPlateText) */
+export function birthdayBackToSingleLabel(plate: DetailModeInput): string {
+  return `← ไปหน้าวิเคราะห์เลขทะเบียน เพื่อวิเคราะห์เลขทะเบียน ${formatPlateText(plate)} ต่อ`;
+}
+
+/**
+ * ทะเบียนที่ลิงก์กลับต้องพากลับ: ต้องมีทะเบียนที่ถูกต้องในช่องตอนนี้ และ (มาพร้อมทะเบียนจากลิงก์ หรือ
+ * ผู้ใช้กรอกทะเบียน+วันเกิดครบจนวิเคราะห์ได้) — เข้าตรงๆ ไม่มีทะเบียน = null (ไม่แสดงลิงก์)
+ */
+export function resolveBackPlate(args: {
+  hasInitialInput: boolean;
+  isPlateValid: boolean;
+  canCompute: boolean;
+  fields: PlateFieldValues;
+}): DetailModeInput | null {
+  const { hasInitialInput, isPlateValid, canCompute, fields } = args;
+  if (!isPlateValid || !(hasInitialInput || canCompute)) return null;
+  return {
+    frontDigit: parseOptionalFrontDigit(fields.frontDigit),
+    thaiLetters: [fields.letter1, fields.letter2],
+    tailDigits: fields.tailDigits,
+  };
 }
 
 /** การ์ดภาพป้ายของทะเบียนที่กำลังวิเคราะห์ (ส่วนบนของผล) — แยกออกมาเพื่อเทสได้โดยไม่ต้องกรอกฟอร์ม */
@@ -105,7 +133,7 @@ const WEEKDAY_LABEL: Record<WeekDay, string> = {
  * live-recompute แบบเดียวกับ RankingPanel) รับ initialInput มาพรีฟิลได้จากลิงก์ภายนอก
  * (เช่นจากตาราง Batch ranking) แต่ผู้ใช้แก้ไขต่อได้อิสระหลังจากนั้น
  */
-export function BirthdayCompatPage({ initialInput, onBack, backLabel }: BirthdayCompatPageProps) {
+export function BirthdayCompatPage({ initialInput, onBack, backLabel, plateAwareBack }: BirthdayCompatPageProps) {
   const plateFieldDefaults = resolvePlateFieldDefaults(initialInput);
   const [frontDigit, setFrontDigit] = useState(plateFieldDefaults.frontDigit);
   const [letter1, setLetter1] = useState(plateFieldDefaults.letter1);
@@ -168,21 +196,37 @@ export function BirthdayCompatPage({ initialInput, onBack, backLabel }: Birthday
     [plateInput, taksaDay],
   );
 
+  const backPlate = resolveBackPlate({
+    hasInitialInput: initialInput !== null,
+    isPlateValid,
+    canCompute,
+    fields: { frontDigit, letter1, letter2, tailDigits },
+  });
+
   const showTaksa = FEATURE_FLAGS.taksaKalakiniMode && taksaResult;
   const showShadow = FEATURE_FLAGS.shadowPowerMode && shadowResult;
 
   return (
     <div className="birthday-compat-page">
-      <button type="button" className="detail-page-back-link" onClick={onBack}>
-        {backLabel}
-      </button>
+      {/* ลิงก์กลับ #single แสดงเฉพาะเมื่อมีทะเบียน (plateAwareBack) · ต้นทางอื่น (Batch) คงเดิม */}
+      {!plateAwareBack ? (
+        <button type="button" className="detail-page-back-link" onClick={() => onBack()}>
+          {backLabel}
+        </button>
+      ) : backPlate ? (
+        <button type="button" className="detail-page-back-link" onClick={() => onBack(backPlate)}>
+          {birthdayBackToSingleLabel(backPlate)}
+        </button>
+      ) : null}
 
-      <div className="eyebrow birthday-compat-eyebrow">Taksa · ทักษา</div>
+      {/* eyebrow "Taksa · ทักษา" เอาออกแล้ว (copy/birthday-compat-polish) */}
       <h1>ถอดรหัสทะเบียนตามวันเกิด</h1>
 
+      {/* ข้อความเดิม: "ระบบทักษา/พลังเงาเป็นศาสตร์สายเดียวกับเลขศาสตร์ไทย (Mode 1-3) และอายตนะ6 แต่ยังคงเป็นมุมมองแยกต่างหาก อาจให้ผลไม่ตรงกับบทสรุปหลัก ธาตุจีน หรืออายตนะ6 เพราะเป็นคนละหลักเกณฑ์การตีความ" */}
       <div className="birthday-compat-disclaimer">
-        ระบบทักษา/พลังเงาเป็นศาสตร์สายเดียวกับเลขศาสตร์ไทย (Mode 1-3) และอายตนะ6 แต่ยังคงเป็นมุมมอง
-        แยกต่างหาก อาจให้ผลไม่ตรงกับบทสรุปหลัก ธาตุจีน หรืออายตนะ6 เพราะเป็นคนละหลักเกณฑ์การตีความ
+        ประเมินความสอดคล้องของตัวอักษรและตัวเลขบนป้ายทะเบียนตามหลักทักษาปกรณ์และพลังเงา
+        โดยอ้างอิงจากวันเกิดของผู้ครอบครอง — หมายเหตุ:
+        เกณฑ์นี้เป็นการวิเคราะห์เฉพาะบุคคล ซึ่งอาจให้ผลต่างจากคะแนนโครงสร้างหลัก ธาตุจีน หรืออายตนะ 6
       </div>
 
       <div className="form-card">
@@ -314,7 +358,7 @@ export function BirthdayCompatPage({ initialInput, onBack, backLabel }: Birthday
           {plateInput && <BirthdayPlateCard input={plateInput} />}
           {showTaksa && taksaResult && (
             <div className="birthday-compat-card">
-              <div className="birthday-compat-section-title">Mode 6 · ทักษาปกรณ์/กาลกิณี</div>
+              <div className="birthday-compat-section-title">ทักษาปกรณ์/กาลกิณี</div>
               <div
                 className={`birthday-compat-verdict-banner ${
                   taksaResult.hasKalakini ? 'bad' : 'good'
@@ -336,7 +380,7 @@ export function BirthdayCompatPage({ initialInput, onBack, backLabel }: Birthday
 
           {showShadow && shadowResult && (
             <div className="birthday-compat-card">
-              <div className="birthday-compat-section-title">Mode 7 · พลังเงา</div>
+              <div className="birthday-compat-section-title">พลังเงา</div>
               <ul className="birthday-compat-letter-list">
                 {shadowResult.letters.map((l, i) => (
                   <li key={i}>

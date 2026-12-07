@@ -1,10 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { provincePlaceholder } from './plateLayout';
 import type { PlateInput } from '../engine';
-import { isOptionalFrontDigitField, parseOptionalFrontDigit } from '../engine/plateText';
+import { frontDigitToField, isOptionalFrontDigitField, parseOptionalFrontDigit } from '../engine/plateText';
 
 interface PlateFormProps {
   onSubmit: (input: PlateInput) => void;
+  /** ทะเบียนที่ส่งกลับมาจากหน้าอื่น (เช่น #birthday-compat) — prefill ช่องกรอกครั้งแรกตอน mount เท่านั้น
+   * ไม่ส่ง = ฟอร์มว่างเหมือนเดิม */
+  initialInput?: PlateInput | null;
 }
 
 export const THAI_LETTER_PATTERN = /^[ก-ฮ]$/;
@@ -60,12 +63,25 @@ export function validatePlateForm(
   };
 }
 
-export function PlateForm({ onSubmit }: PlateFormProps) {
-  const [frontDigit, setFrontDigit] = useState(PLATE_FORM_DEFAULTS.frontDigit);
-  const [letter1, setLetter1] = useState(PLATE_FORM_DEFAULTS.letter1);
-  const [letter2, setLetter2] = useState(PLATE_FORM_DEFAULTS.letter2);
-  const [tailDigits, setTailDigits] = useState(PLATE_FORM_DEFAULTS.tailDigits);
-  const [province, setProvince] = useState(PLATE_FORM_DEFAULTS.province);
+/** ค่าเริ่มต้นของช่องกรอก: ว่างเปล่า เว้นแต่มีทะเบียนส่งกลับมา (initialInput) */
+export function resolvePlateFormInitial(initialInput?: PlateInput | null): PlateFormFields {
+  if (!initialInput) return PLATE_FORM_DEFAULTS;
+  return {
+    frontDigit: frontDigitToField(initialInput.frontDigit),
+    letter1: initialInput.thaiLetters[0],
+    letter2: initialInput.thaiLetters[1],
+    tailDigits: initialInput.tailDigits,
+    province: initialInput.province ?? '',
+  };
+}
+
+export function PlateForm({ onSubmit, initialInput }: PlateFormProps) {
+  const initial = resolvePlateFormInitial(initialInput);
+  const [frontDigit, setFrontDigit] = useState(initial.frontDigit);
+  const [letter1, setLetter1] = useState(initial.letter1);
+  const [letter2, setLetter2] = useState(initial.letter2);
+  const [tailDigits, setTailDigits] = useState(initial.tailDigits);
+  const [province, setProvince] = useState(initial.province);
   const [error, setError] = useState<string | null>(null);
 
   const letter1Ref = useRef<HTMLInputElement>(null);
