@@ -43,7 +43,7 @@ export const DEFAULT_RETURN_CONTEXT: ReturnContext = { returnTo: 'single' };
 
 /** ข้อความปุ่ม "กลับ" ของหน้าธาตุจีน/อายตนะ6/เช็ควันเกิด เปลี่ยนตาม returnContext ปัจจุบัน */
 export const BACK_LABEL: Record<ReturnContext['returnTo'], string> = {
-  single: '← กลับไปวิเคราะห์เลขเดี่ยว',
+  single: '← กลับไปวิเคราะห์เลขทะเบียน',
   batch: '← กลับไปหน้า Batch ranking',
 };
 
@@ -215,7 +215,7 @@ export default function App() {
               className={view === 'single' ? 'active' : ''}
               onClick={() => handleNavigateTab('single')}
             >
-              วิเคราะห์เลขเดี่ยว
+              วิเคราะห์เลขทะเบียน
             </button>
             <button
               type="button"
@@ -251,29 +251,27 @@ export default function App() {
         />
       ) : view === 'single' ? (
         <>
-          <div className="eyebrow">Output Table</div>
-          <h1>ผลการวิเคราะห์เลขทะเบียน</h1>
+          <h1>วิเคราะห์เลขทะเบียน</h1>
           <div className="sub">
-            บทสรุปหลักมาจากบทสรุปพลังเลขศาสตร์ทะเบียนรถ (ผลรวมอักษร+ตัวเลข) พร้อม Badge เสริมจาก
-            วิเคราะห์คู่เลขที่ปรากฏ (Pattern คู่เลขท้าย) และสรุปพลังผลรวมเฉพาะชุดตัวเลข (ผลรวมตัวเลข
-            reduce) — กด &quot;ดูรายละเอียดการคำนวณ&quot; ในแต่ละใบเพื่อดูผลแยกตามโหมด
+            ประเมินเลขทะเบียนจาก 3 มิติหลัก: พลังผลรวมตัวอักษรและตัวเลข โครงสร้างคู่เลขสำคัญ
+            และค่าพลังเฉพาะชุดตัวเลข — คลิก &quot;ดูรายละเอียดการคำนวณ&quot; ในแต่ละป้ายเพื่อดูที่มาของคะแนนในแต่ละส่วน
           </div>
 
           <div className="legend">
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--good-strong)' }} /> บทสรุป: ใช้ได้
+              <span className="dot" style={{ background: 'var(--good-strong)' }} /> บทสรุป: แนะนำ
             </div>
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--bad)' }} /> บทสรุป: ไม่ควรใช้
+              <span className="dot" style={{ background: 'var(--bad)' }} /> บทสรุป: ไม่แนะนำ
             </div>
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--good)' }} /> Badge เสริมด้านดี
+              <span className="dot" style={{ background: 'var(--good)' }} /> จุดเด่น
             </div>
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--bad)' }} /> Badge คำเตือน
+              <span className="dot" style={{ background: 'var(--bad)' }} /> ข้อควรระวัง
             </div>
             <div className="legend-item">
-              <span className="dot" style={{ background: 'var(--navy)' }} /> เลขประมูล / เลขแย่งชิงสูง
+              <span className="dot" style={{ background: 'var(--navy)' }} /> เลขกลุ่มประมูล / ความนิยมสูง
             </div>
             <div className="legend-item">
               <span className="dot" style={{ background: 'var(--popular)' }} /> เลขสวย

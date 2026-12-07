@@ -47,7 +47,7 @@ export function ComparisonResultCard({
         <div className="compare-rank-row">
           <span className={`compare-rank-badge${isWinner ? ' best' : ''}`}>อันดับ {result.rank}</span>
           <span className={`verdict ${verdict ? 'v-good' : 'v-bad'}`}>
-            {verdict ? '✓ ใช้ได้' : '✕ ไม่ควรใช้'}
+            {verdict ? '✓ แนะนำ' : '✕ ไม่แนะนำ'}
           </span>
         </div>
         <div className="compare-score-line">

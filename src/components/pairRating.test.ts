@@ -1,3 +1,4 @@
+// [copy/labels-polish] คำตัดสินที่แสดง (pill/aria-label/การ์ด/ข้อความสรุป) เปลี่ยนจาก "ใช้ได้"/"ไม่ควรใช้" เป็น "แนะนำ"/"ไม่แนะนำ" — expectation และชื่อเทสต์ในไฟล์นี้ที่ใช้คำใหม่ เดิมเป็นคำเก่าทั้งหมด (ค่าตรรกะ verdict เดิม ไม่เปลี่ยน)
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -76,7 +77,7 @@ describe('1) ป้ายระดับ (mapping จุดเดียว)', ()
     expect(rule('caution')).toMatch(/border-style: dashed/);
   });
 
-  it('โหมดคัดเข้มใช้ป้ายชุดเดียวกัน · พฤติกรรมเดิม: 2 กข 4589 (มีคู่ 58) = "ไม่ควรใช้" ในโหมดคัดเข้ม, "ใช้ได้" ในโหมดทั่วไป', () => {
+  it('โหมดคัดเข้มใช้ป้ายชุดเดียวกัน · พฤติกรรมเดิม: 2 กข 4589 (มีคู่ 58) = "ไม่แนะนำ" ในโหมดคัดเข้ม, "แนะนำ" ในโหมดทั่วไป', () => {
     expect(chips(panel('4589', 'strict'))).toEqual(chips(panel('4589')));
     // [fix/mode1-sum-table] เดิมใช้ 2 กข 4589 (ผลรวม 31 = ดี) — 31 ย้ายไป MODE1_BAD จึงใช้ 2 กซ 4589 (ผลรวม 36 = ดีมาก) แทน
     const input: PlateInput = { frontDigit: 2, thaiLetters: ['ก', 'ซ'], tailDigits: '4589' }; // ผลรวม 36 = ดีมาก (Mode1 ไม่ตัดสิน)

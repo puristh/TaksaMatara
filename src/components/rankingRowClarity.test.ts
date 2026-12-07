@@ -1,3 +1,4 @@
+// [copy/labels-polish] คำตัดสินที่แสดง (pill/aria-label/การ์ด/ข้อความสรุป) เปลี่ยนจาก "ใช้ได้"/"ไม่ควรใช้" เป็น "แนะนำ"/"ไม่แนะนำ" — expectation และชื่อเทสต์ในไฟล์นี้ที่ใช้คำใหม่ เดิมเป็นคำเก่าทั้งหมด (ค่าตรรกะ verdict เดิม ไม่เปลี่ยน)
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -209,7 +210,7 @@ describe('หน้าเปรียบเทียบ', () => {
     expect(legacyRanks(pair, 'market-first')).toEqual([1, 1]);
     expect(pair.map((r) => r.rank)).toEqual([2, 1]);
     expect(buildWinnerSummary(pair)).toBe(
-      'ทะเบียน B ดีกว่า — ทุกใบอยู่ในกลุ่ม "ไม่ควรใช้" (ไม่คิดคะแนน) แต่ใบนี้คู่เลขและผลรวมเลขหน้า+เลขท้ายดีกว่า',
+      'ทะเบียน B ดีกว่า — ทุกใบอยู่ในกลุ่ม "ไม่แนะนำ" (ไม่คิดคะแนน) แต่ใบนี้คู่เลขและผลรวมเลขหน้า+เลขท้ายดีกว่า',
     );
   });
 

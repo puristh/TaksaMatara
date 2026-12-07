@@ -133,7 +133,7 @@ export function buildWinnerSummary(
 
   const loserWithBadMode1 = losers.find((l) => l.mode1.tier === 'bad');
   if (loserWithBadMode1 && winner.mode1.tier !== 'bad') {
-    return `${winnerName} ดีกว่า — อีกใบอยู่ในกลุ่มบทสรุปพลังเลขศาสตร์ทะเบียนรถ "ไม่ควรใช้"`;
+    return `${winnerName} ดีกว่า — อีกใบอยู่ในกลุ่มบทสรุปพลังเลขศาสตร์ทะเบียนรถ "ไม่แนะนำ"`;
   }
 
   // เหตุผล "ไม่มีคู่เสีย" ใช้เฉพาะโหมดคัดเข้ม — โหมดทั่วไปตัดสินด้วยคะแนนรวม (ไม่มีชั้นคู่ Tier 4)
@@ -144,7 +144,7 @@ export function buildWinnerSummary(
 
   // ทุกใบ Mode 1 ไม่ดี (ไม่คิดคะแนน): อันดับมาจาก m2×10 + m3 (comparePlates) ไม่ใช่คะแนนรวม
   if (winner.mode1.tier === 'bad') {
-    return `${winnerName} ดีกว่า — ทุกใบอยู่ในกลุ่ม "ไม่ควรใช้" (ไม่คิดคะแนน) แต่ใบนี้คู่เลขและผลรวมเลขหน้า+เลขท้ายดีกว่า`;
+    return `${winnerName} ดีกว่า — ทุกใบอยู่ในกลุ่ม "ไม่แนะนำ" (ไม่คิดคะแนน) แต่ใบนี้คู่เลขและผลรวมเลขหน้า+เลขท้ายดีกว่า`;
   }
 
   return `${winnerName} ดีกว่า — คะแนนรวมสูงกว่า`;

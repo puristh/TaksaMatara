@@ -1,3 +1,4 @@
+// [copy/labels-polish] คำตัดสินที่แสดง (pill/aria-label/การ์ด/ข้อความสรุป) เปลี่ยนจาก "ใช้ได้"/"ไม่ควรใช้" เป็น "แนะนำ"/"ไม่แนะนำ" — expectation และชื่อเทสต์ในไฟล์นี้ที่ใช้คำใหม่ เดิมเป็นคำเก่าทั้งหมด (ค่าตรรกะ verdict เดิม ไม่เปลี่ยน)
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -29,13 +30,13 @@ describe('ป้ายอันดับ (RankBadge)', () => {
 });
 
 describe('Verdict pill', () => {
-  it('ใช้ได้ = เขียว ✓ · ไม่ควรใช้ = แดง ✕ · aria-label บอกผล', () => {
+  it('แนะนำ = เขียว ✓ · ไม่แนะนำ = แดง ✕ · aria-label บอกผล', () => {
     const good = renderToStaticMarkup(createElement(VerdictPill, { verdict: true }));
-    expect(good).toContain('class="verdict-pill verdict-pill--good" role="img" aria-label="ผลประเมิน: ใช้ได้"');
-    expect(good).toContain('>✓</span><span aria-hidden="true">ใช้ได้</span>');
+    expect(good).toContain('class="verdict-pill verdict-pill--good" role="img" aria-label="ผลประเมิน: แนะนำ"');
+    expect(good).toContain('>✓</span><span aria-hidden="true">แนะนำ</span>');
     const bad = renderToStaticMarkup(createElement(VerdictPill, { verdict: false }));
-    expect(bad).toContain('class="verdict-pill verdict-pill--bad" role="img" aria-label="ผลประเมิน: ไม่ควรใช้"');
-    expect(bad).toContain('>✕</span><span aria-hidden="true">ไม่ควรใช้</span>');
+    expect(bad).toContain('class="verdict-pill verdict-pill--bad" role="img" aria-label="ผลประเมิน: ไม่แนะนำ"');
+    expect(bad).toContain('>✕</span><span aria-hidden="true">ไม่แนะนำ</span>');
   });
 });
 
@@ -72,7 +73,7 @@ describe('ตาราง/แถวกะทัดรัด Top N: อันด�
       const tiers = [...html.matchAll(/class="rank-badge rank-badge--([a-z]+)"/g)].map((m) => m[1]);
       expect(tiers).toEqual(cands.map((_, i) => rankTier(i + 1)));
       const verdicts = [...html.matchAll(/aria-label="ผลประเมิน: ([^"]+)"/g)].map((m) => m[1]);
-      expect(verdicts).toEqual(cands.map((c) => (c.verdict ? 'ใช้ได้' : 'ไม่ควรใช้')));
+      expect(verdicts).toEqual(cands.map((c) => (c.verdict ? 'แนะนำ' : 'ไม่แนะนำ')));
       const scores = [...html.matchAll(/<span class="score-figure__value">(\d+)<\/span>/g)].map((m) => Number(m[1]));
       expect(scores).toEqual(cands.map((c) => c.finalScore));
       expect(count(html, /score-figure--top/g)).toBe(1);
@@ -81,7 +82,7 @@ describe('ตาราง/แถวกะทัดรัด Top N: อันด�
       expect(count(html, new RegExp(`${row}--(gold|silver|bronze)`, 'g'))).toBe(3);
       expect(count(html, new RegExp(`${row}--plain`, 'g'))).toBe(cands.length - 3);
     });
-  it('มีทั้ง verdict ใช้ได้และไม่ควรใช้ในชุดข้อมูลที่ตรวจ (ไม่ได้ตรวจแค่แบบเดียว)', () => {
+  it('มีทั้ง verdict แนะนำและไม่แนะนำในชุดข้อมูลที่ตรวจ (ไม่ได้ตรวจแค่แบบเดียว)', () => {
     const all = [2, 3, 4].flatMap((len) => generateTopCandidates(1, ['ก', 'ข'], len as 2 | 3 | 4, false, false, 30, [null, null, null, null]));
     const target = comparePlates(['1234', '9999', '12', '15'].map((tailDigits) => ({ frontDigit: 1, thaiLetters: ['ก', 'ข'] as [string, string], tailDigits })));
     expect(new Set([...all.map((c) => c.verdict), ...target.map((r) => r.mode1.verdict)]).size).toBe(2);
@@ -101,7 +102,7 @@ describe('โหมด "เลขที่เล็งไว้" และกา
     const tiers = [...html.matchAll(/<li class="rank-row rank-row--([a-z]+)"/g)].map((m) => m[1]);
     expect(tiers).toEqual(ranked.map((r) => rankTier(r.rank)));
     const verdicts = [...html.matchAll(/aria-label="ผลประเมิน: ([^"]+)"/g)].map((m) => m[1]);
-    expect(verdicts).toEqual(ranked.map((r) => (r.mode1.verdict ? 'ใช้ได้' : 'ไม่ควรใช้')));
+    expect(verdicts).toEqual(ranked.map((r) => (r.mode1.verdict ? 'แนะนำ' : 'ไม่แนะนำ')));
     expect(new Set(verdicts).size).toBe(2);
     // [fix/ranking-row-clarity] เดิม: ทุกแถวเป็นตัวเลข finalScore (ป้าย Mode 1 ไม่ดีแสดง 0) → ป้าย Mode 1 ไม่ดีแสดง "ไม่คิดคะแนน"
     const scores = [...html.matchAll(/<span class="score-figure__value">([^<]+)<\/span>/g)].map((m) => m[1]);
@@ -129,7 +130,7 @@ describe('โหมด "เลขที่เล็งไว้" และกา
     for (const tail of ['1234', '12']) {
       const result = analyzePlate({ frontDigit: 1, thaiLetters: ['ก', 'ข'], tailDigits: tail });
       const html = renderToStaticMarkup(createElement(ResultCard, { result }));
-      expect(html).toContain(`aria-label="ผลประเมิน: ${result.verdict ? 'ใช้ได้' : 'ไม่ควรใช้'}"`);
+      expect(html).toContain(`aria-label="ผลประเมิน: ${result.verdict ? 'แนะนำ' : 'ไม่แนะนำ'}"`);
     }
   });
 });
@@ -173,8 +174,8 @@ export function emphasisPairs(theme: Record<string, string>): [string, RGB, RGB]
     ['อันดับ 2 (เงิน)', c('--medal-silver-ink'), c('--medal-silver')],
     ['อันดับ 3 (ทองแดง)', c('--medal-bronze-ink'), c('--medal-bronze')],
     ['อันดับ 4+', c('--rank-plain-ink'), c('--rank-plain')],
-    ['ใช้ได้', c('--verdict-good-ink'), c('--verdict-good')],
-    ['ไม่ควรใช้', c('--verdict-bad-ink'), c('--verdict-bad')],
+    ['แนะนำ', c('--verdict-good-ink'), c('--verdict-good')],
+    ['ไม่แนะนำ', c('--verdict-bad-ink'), c('--verdict-bad')],
     ['คะแนน บนพื้นการ์ด', c('--navy'), card],
     ['label คะแนนรวม บนพื้นการ์ด', c('--ink-soft'), card],
     ['พบคู่เสีย บนพื้นการ์ด', c('--ink'), card],
