@@ -11,3 +11,10 @@ five_element_plate.py
 
 # ภาพอ้างอิงป้ายจริง (ภาพของผู้อื่น ใช้วัดค่าภายในเครื่องเท่านั้น ห้าม commit)
 ref/
+
+# Cloudflare / secrets — ห้าม commit token หรือไฟล์ env เด็ดขาด
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
