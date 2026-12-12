@@ -25,8 +25,24 @@
         }
       })();
     </script>
-    <title>ผลการวิเคราะห์เลขทะเบียน</title>
+    <title>Taksa Matara — วิเคราะห์และเปรียบเทียบเลขทะเบียนรถ</title>
+    <meta
+      name="description"
+      content="วิเคราะห์ คัดเลือก และเปรียบเทียบเลขทะเบียนรถตามหลักเลขศาสตร์และความเชื่อส่วนบุคคล เพื่อเป็นข้อมูลประกอบการตัดสินใจและเพื่อความบันเทิง"
+    />
+    <!-- theme-color = --paper ของธีมมืด (#080604) — ไม่เพิ่มสีใหม่ -->
+    <meta name="theme-color" content="#080604" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Taksa Matara" />
+    <meta property="og:locale" content="th_TH" />
+    <meta property="og:title" content="Taksa Matara — วิเคราะห์และเปรียบเทียบเลขทะเบียนรถ" />
+    <meta
+      property="og:description"
+      content="วิเคราะห์ คัดเลือก และเปรียบเทียบเลขทะเบียนรถตามหลักเลขศาสตร์และความเชื่อส่วนบุคคล เพื่อเป็นข้อมูลประกอบการตัดสินใจและเพื่อความบันเทิง"
+    />
+    <!-- ยังไม่มี og:image / og:url / canonical: ต้องมีภาพ 1200x630 และโดเมนจริงก่อน (ดู docs/predeploy.md) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Cormorant+Garamond:wght@500;600&display=swap"
       rel="stylesheet"
@@ -34,6 +50,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>เว็บนี้ต้องเปิดใช้งาน JavaScript จึงจะทำงานได้</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

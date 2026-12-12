@@ -217,15 +217,17 @@ export default function App() {
   return (
     <div className="app">
       {/* แถบเครื่องมืออยู่ในลำดับปกติของหน้า (ไม่ลอย) — ดู .app-toolbar ใน theme.css */}
-      <div className="app-toolbar">
-        <TmHeader />
-        <StrictModeIndicator strategy={rankingStrategy} />
-        <FontScaleControl />
-        {/* พักไว้ เฟส 1 theme: <ThemeToggle theme={theme} onToggle={toggleTheme} /> */}
-      </div>
+      <header>
+        <div className="app-toolbar">
+          <TmHeader />
+          <StrictModeIndicator strategy={rankingStrategy} />
+          <FontScaleControl />
+          {/* พักไว้ เฟส 1 theme: <ThemeToggle theme={theme} onToggle={toggleTheme} /> */}
+        </div>
+      </header>
 
       {view !== 'landing' && (
-        <div className="nav-bar">
+        <nav className="nav-bar" aria-label="เมนูหลัก">
           <button type="button" className="nav-brand" onClick={() => handleNavigateTab('landing')}>
             เลือกเลขทะเบียนที่ใช่
           </button>
@@ -261,9 +263,10 @@ export default function App() {
               เปรียบเทียบทะเบียน
             </button>
           </div>
-        </div>
+        </nav>
       )}
 
+      <main>
       {view === 'landing' ? (
         <LandingPage
           onNavigateBatch={handleNavigateBatch}
@@ -382,6 +385,7 @@ export default function App() {
       ) : view === 'font-licenses' ? (
         <FontLicensesPage />
       ) : null}
+      </main>
 
       {/* ท้ายทุกหน้า: disclaimer (ลิงก์ "ใบอนุญาตฟอนต์" เดิมเอาออกแล้ว — หน้า #font-licenses ยังเปิดได้ผ่าน URL ตรง)
           TODO: ย้ายลิงก์ใบอนุญาตฟอนต์ไปหน้า About เมื่อสร้างแล้ว */}
