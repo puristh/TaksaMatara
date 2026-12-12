@@ -2265,6 +2265,15 @@ table.ranking-table {
   margin-bottom: 4px;
 }
 
+/* ช่อง 1fr หดต่ำกว่า min-content ของเนื้อหาไม่ได้ (ป้ายทะเบียน/ข้อความยาวที่ฟอนต์ 150–175%)
+   จึงล้นจอแนวนอน — ให้ item หดได้ · กล่องรายละเอียด 3 ช่องในการ์ดเรียงตามความกว้างที่มี
+   (หน่วย rem → ฟอนต์ใหญ่แล้วจัดเป็นแถวซ้อนแทนที่จะบีบเป็นแถบแคบ) */
+.compare-grid > * {
+  min-width: 0;
+}
+.compare-column .detail-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
 @media (max-width: 700px) {
   .compare-grid {
     grid-template-columns: 1fr !important;
@@ -2517,20 +2526,22 @@ table.ranking-table {
 }
 .font-license dl {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 4px 12px;
   margin: 0;
 }
 .font-license dt {
   color: var(--ink-soft);
+  min-width: 0;
 }
 .font-license dd {
   margin: 0;
-  overflow-wrap: break-word;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 480px) {
   .font-license dl {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .font-license dd {
     margin-bottom: 6px;
